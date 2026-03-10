@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SATInversor MX — Impuestos sobre Inversiones Crypto, Acciones y Divisas</title>
+<meta name="description" content="Plataforma profesional para calcular y gestionar impuestos sobre inversiones en México: crypto, acciones y divisas. ISR automático, FIFO, declaración anual."/>
+<meta name="author" content="SATInversor MX"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SATINVERSOR MX — Sistema de Diseño Fiscal
+   Estética: Terminal financiero refinado
+   Tipografía: Instrument Serif + DM Mono + Figtree
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  /* Base cromática */
+  --ink:       #05080f;
+  --ink2:      #080d1a;
+  --ink3:      #0c1222;
+  --ink4:      #101828;
+  --surface:   #141f32;
+  --lift:      #1a2840;
+  --line:      #1e3050;
+  --line2:     #263a5a;
+
+  /* Texto */
+  --t1: #eaf0ff;
+  --t2: #8a9ec0;
+  --t3: #4a5e80;
+  --t4: #283450;
+
+  /* Señales */
+  --bull:   #00d68f;
+  --bull2:  #009e68;
+  --bull-a: rgba(0,214,143,.08);
+  --bear:   #f0434a;
+  --bear2:  #c02830;
+  --bear-a: rgba(240,67,74,.08);
+  --gold:   #f5c518;
+  --gold-a: rgba(245,197,24,.08);
+  --azure:  #1e90ff;
+  --azure2: #1060cc;
+  --azure-a:rgba(30,144,255,.08);
+  --lavender:#a78bfa;
+  --lav-a:  rgba(167,139,250,.08);
+  --cyan:   #22d3ee;
+
+  /* Tipografía */
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono:  'DM Mono', 'Courier New', monospace;
+  --sans:  'Figtree', system-ui, sans-serif;
+
+  /* Radios */
+  --r-xs: 4px; --r-sm: 8px; --r: 12px; --r-lg: 18px; --r-xl: 24px;
+
+  /* Sombras */
+  --sh-sm: 0 1px 8px rgba(0,0,0,.35);
+  --sh:    0 4px 24px rgba(0,0,0,.45);
+  --sh-lg: 0 12px 48px rgba(0,0,0,.55);
+  --glow-bull: 0 0 32px rgba(0,214,143,.15);
+  --glow-bear: 0 0 32px rgba(240,67,74,.15);
+  --glow-azure:0 0 32px rgba(30,144,255,.15);
+}
+
+/* ── RESET ── */
+body {
+  background: var(--ink);
+  color: var(--t1);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font-family: var(--sans); }
+button { cursor: pointer; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--ink2); }
+::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 2px; }
+
+/* ── KEYFRAMES ── */
+@keyframes fadeUp   { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+@keyframes slideIn  { from{opacity:0;transform:translateX(-12px)} to{opacity:1;transform:translateX(0)} }
+@keyframes pulse    { 0%,100%{opacity:1} 50%{opacity:.35} }
+@keyframes spin     { to{transform:rotate(360deg)} }
+@keyframes ticker   { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+@keyframes shimmer  { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+@keyframes pop      { 0%{transform:scale(.95);opacity:0} 60%{transform:scale(1.02)} 100%{transform:scale(1);opacity:1} }
+@keyframes scanline { 0%{top:-10%} 100%{top:110%} }
+
+/* ── LAYOUT ── */
+#app        { display:flex; min-height:100vh; }
+#sidebar    { width:232px; flex-shrink:0; background:var(--ink2); border-right:1px solid var(--line); display:flex; flex-direction:column; position:fixed; inset:0 auto 0 0; z-index:200; transition:transform .28s cubic-bezier(.4,0,.2,1); }
+#workspace  { margin-left:232px; flex:1; display:flex; flex-direction:column; min-height:100vh; }
+#topbar     { height:56px; background:rgba(5,8,15,.92); backdrop-filter:blur(24px); border-bottom:1px solid var(--line); display:flex; align-items:center; padding:0 24px; gap:14px; position:sticky; top:0; z-index:100; }
+#content    { flex:1; padding:28px 28px 40px; }
+
+@media(max-width:960px) {
+  #sidebar   { transform:translateX(-100%); }
+  #sidebar.open { transform:translateX(0); box-shadow: var(--sh-lg); }
+  #workspace { margin-left:0; }
+}
+
+/* ── SCANLINE EFFECT (decorative) ── */
+#workspace::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.04) 2px, rgba(0,0,0,.04) 4px);
+}
+
+/* ── SIDEBAR ── */
+.sb-brand   { padding:22px 18px 18px; border-bottom:1px solid var(--line); }
+.sb-logo    { font-family:var(--serif); font-size:22px; font-style:italic; line-height:1; letter-spacing:-.3px; }
+.sb-logo em { color:var(--bull); font-style:normal; }
+.sb-tag     { font-family:var(--mono); font-size:9px; color:var(--t3); letter-spacing:2px; text-transform:uppercase; margin-top:5px; }
+
+.sb-nav     { flex:1; padding:10px 10px; overflow-y:auto; }
+.sb-sec     { font-family:var(--mono); font-size:9px; color:var(--t4); letter-spacing:2px; text-transform:uppercase; padding:14px 10px 6px; }
+
+.nav-btn    {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 12px; border-radius:var(--r-sm);
+  color:var(--t3); font-size:13px; font-weight:500;
+  background:none; border:none; width:100%; text-align:left;
+  transition:.15s; position:relative; cursor:pointer;
+}
+.nav-btn:hover  { color:var(--t1); background:var(--ink3); }
+.nav-btn.on     { color:var(--t1); background:var(--surface); }
+.nav-btn.on::before { content:''; position:absolute; left:0; top:20%; bottom:20%; width:3px; background:var(--azure); border-radius:0 2px 2px 0; }
+.nav-ico  { font-size:15px; width:18px; text-align:center; flex-shrink:0; }
+.nav-ct   { margin-left:auto; font-family:var(--mono); font-size:10px; background:var(--surface); color:var(--t3); padding:1px 6px; border-radius:10px; }
+
+.sb-foot  { padding:14px; border-top:1px solid var(--line); }
+.sat-chip { background:var(--azure-a); border:1px solid rgba(30,144,255,.2); border-radius:var(--r-sm); padding:10px 12px; }
+.sat-chip h4 { font-size:11px; color:var(--azure); margin-bottom:3px; }
+.sat-chip p  { font-size:10px; color:var(--t3); line-height:1.5; }
+
+/* ── TOPBAR ── */
+.tb-page  { font-family:var(--serif); font-size:20px; font-style:italic; flex:1; }
+.tb-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.tb-chip  { display:flex; align-items:center; gap:5px; font-family:var(--mono); font-size:10px; padding:5px 10px; border-radius:20px; border:1px solid var(--line2); background:var(--ink3); color:var(--t2); }
+.tb-chip.live { border-color:rgba(0,214,143,.3); background:var(--bull-a); color:var(--bull); }
+.live-dot { width:6px; height:6px; border-radius:50%; background:var(--bull); animation:pulse 1.8s infinite; }
+.burger   { display:none; background:var(--surface); border:1px solid var(--line); color:var(--t2); padding:7px 9px; border-radius:var(--r-sm); font-size:15px; }
+@media(max-width:960px) { .burger { display:flex; align-items:center; } }
+
+/* ── TICKER TAPE ── */
+#ticker-wrap { height:28px; background:var(--ink2); border-bottom:1px solid var(--line); overflow:hidden; display:flex; align-items:center; }
+.ticker-inner { display:flex; gap:28px; animation:ticker 100s linear infinite; white-space:nowrap; padding:0 20px; }
+.ticker-item  { font-family:var(--mono); font-size:10px; display:flex; gap:6px; align-items:center; flex-shrink:0; }
+.t-sep        { color:var(--t4); }
+
+/* ── PAGES ── */
+.pg { display:none; animation:fadeUp .3s ease; }
+.pg.on { display:block; }
+
+/* ── PAGE HEADER ── */
+.pg-hdr  { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:26px; gap:14px; flex-wrap:wrap; }
+.pg-title{ font-family:var(--serif); font-size:26px; font-style:italic; line-height:1.1; }
+.pg-sub  { font-size:12px; color:var(--t2); margin-top:4px; }
+.pg-acts { display:flex; gap:8px; flex-shrink:0; flex-wrap:wrap; }
+
+/* ── GRIDS ── */
+.g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:22px; }
+.g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:22px; }
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:22px; }
+.g1 { display:grid; grid-template-columns:1fr; gap:16px; margin-bottom:22px; }
+@media(max-width:1100px) { .g4{grid-template-columns:1fr 1fr} .g3{grid-template-columns:1fr 1fr} }
+@media(max-width:640px)  { .g4,.g3,.g2{grid-template-columns:1fr} }
+
+/* ── CARDS ── */
+.card {
+  background:var(--ink2);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:20px;
+  position:relative;
+  overflow:hidden;
+}
+.card-hdr { font-family:var(--mono); font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--t3); margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+.card-hdr span { font-size:14px; }
+
+/* ── STAT CARDS ── */
+.kpi {
+  background:var(--ink2);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:20px;
+  position:relative;
+  overflow:hidden;
+  transition:.2s;
+}
+.kpi::after { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+.kpi.kpi-azure::after { background:linear-gradient(90deg, var(--azure), var(--cyan)); }
+.kpi.kpi-bull::after  { background:linear-gradient(90deg, var(--bull), #5fffd4); }
+.kpi.kpi-bear::after  { background:linear-gradient(90deg, var(--bear), #ff8a8f); }
+.kpi.kpi-gold::after  { background:linear-gradient(90deg, var(--gold), #ffe580); }
+.kpi.kpi-lav::after   { background:linear-gradient(90deg, var(--lavender), #c4b5fd); }
+.kpi:hover { transform:translateY(-2px); box-shadow:var(--sh); }
+
+.kpi-label { font-family:var(--mono); font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--t3); margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.kpi-val   { font-family:var(--mono); font-size:24px; font-weight:500; line-height:1; margin-bottom:7px; }
+.kpi-val.bull { color:var(--bull); }
+.kpi-val.bear { color:var(--bear); }
+.kpi-val.gold { color:var(--gold); }
+.kpi-val.azure{ color:var(--azure); }
+.kpi-val.lav  { color:var(--lavender); }
+.kpi-meta  { font-size:11px; color:var(--t3); }
+.kpi-icon  { position:absolute; right:18px; top:18px; font-size:26px; opacity:.12; }
+
+/* ── TABLES ── */
+.tbl-box { overflow-x:auto; border-radius:var(--r); }
+table { width:100%; border-collapse:collapse; min-width:480px; }
+thead th {
+  font-family:var(--mono); font-size:9px; letter-spacing:1.2px; text-transform:uppercase;
+  color:var(--t4); padding:9px 14px; border-bottom:1px solid var(--line);
+  text-align:left; background:var(--ink3); white-space:nowrap;
+}
+tbody td {
+  padding:11px 14px; border-bottom:1px solid rgba(30,48,80,.4);
+  font-size:13px; vertical-align:middle;
+}
+tbody tr { transition:.12s; }
+tbody tr:hover td { background:rgba(255,255,255,.018); }
+tbody tr:last-child td { border-bottom:none; }
+.td-m  { font-family:var(--mono); font-size:11px; }
+.td-g  { font-family:var(--mono); color:var(--bull); }
+.td-r  { font-family:var(--mono); color:var(--bear); }
+.td-t2 { color:var(--t2); }
+
+/* ── BADGES ── */
+.badge {
+  display:inline-flex; align-items:center; gap:3px;
+  font-family:var(--mono); font-size:9px; font-weight:500;
+  padding:3px 8px; border-radius:var(--r-xs); letter-spacing:.3px; text-transform:uppercase;
+}
+.b-buy    { background:var(--bull-a); color:var(--bull); border:1px solid rgba(0,214,143,.2); }
+.b-sell   { background:var(--bear-a); color:var(--bear); border:1px solid rgba(240,67,74,.2); }
+.b-div    { background:var(--gold-a); color:var(--gold); border:1px solid rgba(245,197,24,.2); }
+.b-crypto { background:var(--gold-a); color:var(--gold); border:1px solid rgba(245,197,24,.2); }
+.b-stock  { background:var(--azure-a); color:var(--azure); border:1px solid rgba(30,144,255,.2); }
+.b-forex  { background:var(--bull-a); color:var(--bull); border:1px solid rgba(0,214,143,.2); }
+.b-neu    { background:var(--surface); color:var(--t2); border:1px solid var(--line2); }
+
+/* ── FORMS ── */
+.f-grid  { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.f-grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+@media(max-width:640px) { .f-grid,.f-grid3 { grid-template-columns:1fr; } }
+.f-group { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+.f-label { font-family:var(--mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--t3); }
+.f-inp   {
+  background:var(--ink3); border:1px solid var(--line); color:var(--t1);
+  font-family:var(--mono); font-size:12px; padding:10px 13px;
+  border-radius:var(--r-sm); outline:none; transition:.15s; width:100%;
+}
+.f-inp:focus { border-color:var(--azure); box-shadow:0 0 0 3px rgba(30,144,255,.1); }
+.f-inp::placeholder { color:var(--t4); }
+select.f-inp option { background:var(--ink3); }
+.f-hint  { font-size:10px; color:var(--t4); line-height:1.4; }
+.f-row   { display:flex; gap:10px; align-items:flex-end; }
+
+/* ── BUTTONS ── */
+.btn {
+  display:inline-flex; align-items:center; gap:7px;
+  font-family:var(--sans); font-size:12px; font-weight:600;
+  padding:9px 18px; border-radius:var(--r-sm); border:none;
+  cursor:pointer; transition:.15s; letter-spacing:.3px; white-space:nowrap;
+}
+.btn-primary { background:var(--azure); color:#fff; }
+.btn-primary:hover { background:var(--azure2); }
+.btn-bull    { background:var(--bull2); color:#000; }
+.btn-bull:hover { background:var(--bull); }
+.btn-bear    { background:var(--bear-a); color:var(--bear); border:1px solid rgba(240,67,74,.25); }
+.btn-bear:hover { background:rgba(240,67,74,.18); }
+.btn-ghost   { background:var(--surface); color:var(--t2); border:1px solid var(--line2); }
+.btn-ghost:hover { color:var(--t1); border-color:var(--line2); background:var(--lift); }
+.btn-gold    { background:var(--gold-a); color:var(--gold); border:1px solid rgba(245,197,24,.25); }
+.btn-full    { width:100%; justify-content:center; }
+.btn-sm      { padding:6px 12px; font-size:11px; }
+.btn-ico     { padding:7px; border-radius:var(--r-sm); }
+
+/* ── TABS ── */
+.tab-rail  { display:flex; gap:3px; background:var(--ink3); padding:3px; border-radius:var(--r-sm); margin-bottom:18px; }
+.tab-pill  { flex:1; padding:7px; border:none; background:none; color:var(--t3); font-size:11px; font-weight:600; border-radius:var(--r-xs); cursor:pointer; transition:.15s; }
+.tab-pill.on { background:var(--ink2); color:var(--t1); box-shadow:var(--sh-sm); }
+
+/* ── PROGRESS / METERS ── */
+.prog-track { height:6px; background:var(--ink3); border-radius:3px; overflow:hidden; margin:6px 0; }
+.prog-fill  { height:100%; border-radius:3px; transition:width .7s cubic-bezier(.4,0,.2,1); }
+.isr-track  { height:12px; background:var(--ink3); border-radius:6px; overflow:hidden; position:relative; margin:10px 0; }
+.isr-fill   { height:100%; border-radius:6px; transition:width .9s cubic-bezier(.4,0,.2,1); }
+.isr-low    { background:linear-gradient(90deg, var(--bull), #5fffd4); }
+.isr-mid    { background:linear-gradient(90deg, var(--gold), #ffe580); }
+.isr-high   { background:linear-gradient(90deg, #ff7a00, var(--bear)); }
+
+/* ── NOTICE BOXES ── */
+.notice { border-radius:var(--r-sm); padding:12px 15px; font-size:12px; line-height:1.7; margin-bottom:14px; }
+.n-info  { background:var(--azure-a); border:1px solid rgba(30,144,255,.2); color:#82c0ff; }
+.n-warn  { background:var(--gold-a);  border:1px solid rgba(245,197,24,.2); color:#ffe680; }
+.n-bull  { background:var(--bull-a);  border:1px solid rgba(0,214,143,.2);  color:#7dffd0; }
+.n-bear  { background:var(--bear-a);  border:1px solid rgba(240,67,74,.2);  color:#ff9da0; }
+.notice strong { font-weight:700; }
+
+/* ── MODAL ── */
+#modal-bg  { display:none; position:fixed; inset:0; z-index:500; background:rgba(0,0,0,.75); backdrop-filter:blur(10px); align-items:center; justify-content:center; padding:20px; }
+#modal-bg.on { display:flex; }
+#modal-box { background:var(--ink2); border:1px solid var(--line2); border-radius:var(--r-xl); padding:28px; width:100%; max-width:620px; max-height:90vh; overflow-y:auto; animation:pop .25s ease; box-shadow:var(--sh-lg); }
+.modal-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; padding-bottom:16px; border-bottom:1px solid var(--line); }
+.modal-title { font-family:var(--serif); font-size:20px; font-style:italic; }
+.modal-x { background:var(--surface); border:1px solid var(--line); color:var(--t2); width:30px; height:30px; border-radius:var(--r-sm); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; }
+.modal-x:hover { color:var(--t1); }
+
+/* ── CHART CONTAINERS ── */
+.ch-wrap    { position:relative; height:260px; }
+.ch-wrap-sm { position:relative; height:190px; }
+.ch-wrap-lg { position:relative; height:320px; }
+
+/* ── FIFO LOTS ── */
+.lot-row {
+  display:flex; align-items:center; gap:12px;
+  background:var(--ink3); border:1px solid var(--line);
+  border-radius:var(--r-sm); padding:11px 14px; margin-bottom:6px;
+}
+.lot-sym  { font-family:var(--mono); font-weight:700; color:var(--azure); min-width:60px; }
+.lot-qty  { font-size:11px; color:var(--t2); flex:1; }
+.lot-pnl  { font-family:var(--mono); font-size:12px; font-weight:600; }
+
+/* ── BRACKET TABLE ── */
+.brk-row { display:flex; justify-content:space-between; align-items:center; padding:7px 11px; border-radius:var(--r-xs); margin-bottom:3px; font-size:11px; }
+.brk-active { background:var(--azure-a); border:1px solid rgba(30,144,255,.2); }
+.brk-range  { font-family:var(--mono); color:var(--t3); }
+.brk-rate   { font-family:var(--mono); font-weight:700; color:var(--azure); }
+.brk-cur    { font-size:9px; color:var(--azure); background:rgba(30,144,255,.15); padding:1px 6px; border-radius:10px; margin-left:6px; }
+
+/* ── EMPTY STATE ── */
+.empty { text-align:center; padding:44px 20px; color:var(--t3); }
+.empty-ico { font-size:36px; margin-bottom:12px; opacity:.4; }
+.empty h3  { font-size:15px; font-weight:600; margin-bottom:5px; color:var(--t2); }
+.empty p   { font-size:12px; line-height:1.6; }
+
+/* ── DIVIDER ── */
+.div { height:1px; background:var(--line); margin:18px 0; }
+
+/* ── SECTION TITLE ── */
+.sec-title { font-family:var(--serif); font-size:16px; font-style:italic; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+
+/* ── TOAST ── */
+#toast-stack { position:fixed; bottom:20px; right:20px; z-index:9000; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+.toast { background:var(--ink2); border:1px solid var(--line2); border-radius:var(--r-sm); padding:11px 16px; font-size:12px; box-shadow:var(--sh); animation:slideIn .25s ease; max-width:300px; pointer-events:auto; }
+.toast.t-ok   { border-left:3px solid var(--bull);  color:var(--bull); }
+.toast.t-err  { border-left:3px solid var(--bear);  color:var(--bear); }
+.toast.t-info { border-left:3px solid var(--azure); color:var(--azure); }
+.toast.t-warn { border-left:3px solid var(--gold);  color:var(--gold); }
+
+/* ── PREVIEW CARD ── */
+.preview-card { background:var(--ink3); border:1px solid var(--line); border-radius:var(--r-sm); padding:16px; }
+.preview-row  { display:flex; justify-content:space-between; align-items:center; padding:5px 0; font-size:12px; }
+.preview-total{ font-family:var(--mono); font-size:22px; font-weight:500; color:var(--azure); }
+
+/* ── CEDULA ── */
+.cedula { background:var(--ink3); border:1px solid var(--line2); border-radius:var(--r-sm); padding:22px; font-family:var(--mono); font-size:11px; line-height:2.1; }
+.ced-title { font-family:var(--serif); font-size:18px; font-style:italic; margin-bottom:16px; font-family:var(--serif); }
+.ced-line  { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid rgba(30,48,80,.4); }
+.ced-sum   { display:flex; justify-content:space-between; padding:10px 0; font-size:14px; font-weight:700; margin-top:6px; }
+
+/* ── ASSET TYPE SELECTOR ── */
+.asset-sel  { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
+.asset-tile {
+  border:1px solid var(--line); background:var(--ink3);
+  border-radius:var(--r-sm); padding:12px; text-align:center; cursor:pointer; transition:.15s;
+}
+.asset-tile:hover { border-color:var(--line2); background:var(--surface); }
+.asset-tile.on { border-color:var(--azure); background:var(--azure-a); }
+.asset-tile .tile-ico  { font-size:22px; margin-bottom:5px; }
+.asset-tile .tile-name { font-size:11px; font-weight:600; color:var(--t2); }
+.asset-tile.on .tile-name { color:var(--azure); }
+
+/* ── RESPONSIVE TOPBAR TITLE ── */
+@media(max-width:640px) {
+  .tb-right .tb-chip:not(.live) { display:none; }
+  #content { padding:18px; }
+}
+
+/* ── PRINT ── */
+@media print {
+  #sidebar, #topbar, #ticker-wrap, .btn, .nav-btn { display:none !important; }
+  #workspace { margin:0; }
+  body { background:#fff; color:#000; }
+  .card, .kpi { border:1px solid #ddd; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ━━━ SIDEBAR ━━━ -->
+  <nav id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">SAT<em>Inversor</em></div>
+      <div class="sb-tag">🇲🇽 Gestión Fiscal · 2024</div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-sec">Principal</div>
+      <button class="nav-btn on" data-pg="dashboard"><span class="nav-ico">◈</span>Dashboard</button>
+      <button class="nav-btn" data-pg="nueva"><span class="nav-ico">⊕</span>Nueva Operación</button>
+
+      <div class="sb-sec">Portafolios</div>
+      <button class="nav-btn" data-pg="crypto"><span class="nav-ico">₿</span>Crypto <span class="nav-ct" id="nb-c">0</span></button>
+      <button class="nav-btn" data-pg="acciones"><span class="nav-ico">◱</span>Acciones <span class="nav-ct" id="nb-s">0</span></button>
+      <button class="nav-btn" data-pg="forex"><span class="nav-ico">↔</span>Divisas <span class="nav-ct" id="nb-f">0</span></button>
+
+      <div class="sb-sec">Fiscal SAT</div>
+      <button class="nav-btn" data-pg="fiscal"><span class="nav-ico">⚖</span>Motor ISR</button>
+      <button class="nav-btn" data-pg="declaracion"><span class="nav-ico">📋</span>Declaración Anual</button>
+      <button class="nav-btn" data-pg="reportes"><span class="nav-ico">↓</span>Exportar</button>
+
+      <div class="sb-sec">Herramientas</div>
+      <button class="nav-btn" data-pg="simulador"><span class="nav-ico">◉</span>Simulador ISR</button>
+      <button class="nav-btn" data-pg="convertidor"><span class="nav-ico">⟳</span>Convertidor</button>
+      <button class="nav-btn" data-pg="historial"><span class="nav-ico">≡</span>Historial</button>
+    </div>
+    <div class="sb-foot">
+      <div class="sat-chip">
+        <h4>⚖️ Marco Legal SAT</h4>
+        <p>Art. 90 LISR · Personas Físicas<br/>Régimen de Inversión · 2024</p>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ━━━ WORKSPACE ━━━ -->
+  <div id="workspace">
+
+    <!-- TICKER TAPE -->
+    <div id="ticker-wrap">
+      <div class="ticker-inner" id="ticker-inner"></div>
+    </div>
+
+    <!-- TOPBAR -->
+    <div id="topbar">
+      <button class="burger" id="burger">☰</button>
+      <div class="tb-page" id="tb-page">Dashboard</div>
+      <div class="tb-right">
+        <div class="tb-chip live"><div class="live-dot"></div>EN VIVO</div>
+        <div class="tb-chip" id="chip-tc">USD/MXN 17.15</div>
+        <div class="tb-chip" id="chip-year">Ejercicio 2024</div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div id="content">
+
+      <!-- ══════════════════════════════════════
+           PÁGINA: DASHBOARD
+      ══════════════════════════════════════ -->
+      <div class="pg on" id="pg-dashboard">
+        <div class="pg-hdr">
+          <div>
+            <div class="pg-title">Resumen del Portafolio</div>
+            <div class="pg-sub">Estado fiscal en tiempo real · Ejercicio 2024</div>
+          </div>
+          <div class="pg-acts">
+            <button class="btn btn-primary" id="btn-dash-nueva">⊕ Nueva Operación</button>
+          </div>
+        </div>
+
+        <div class="notice n-info" id="dash-notice">
+          <strong>💡 SAT 2024:</strong> Las ganancias por enajenación de activos digitales (crypto) y acciones son ingresos acumulables para personas físicas. ISR del 1.92% al 35% según tu nivel de ingresos.
+        </div>
+
+        <div class="g4" id="dash-kpis"></div>
+
+        <div class="g2">
+          <div class="card">
+            <div class="card-hdr"><span>◎</span> Distribución del Portafolio</div>
+            <div class="ch-wrap"><canvas id="ch-dist"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>◈</span> P&L Mensual 2024</div>
+            <div class="ch-wrap"><canvas id="ch-pnl"></canvas></div>
+          </div>
+        </div>
+
+        <div class="g3">
+          <div class="card">
+            <div class="card-hdr"><span>₿</span> Crypto</div>
+            <div id="dash-s-crypto"></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>◱</span> Acciones</div>
+            <div id="dash-s-stock"></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>↔</span> Divisas</div>
+            <div id="dash-s-forex"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr"><span>◷</span> Últimas Operaciones</div>
+          <div class="tbl-box">
+            <table>
+              <thead><tr><th>Fecha</th><th>Activo</th><th>Op.</th><th>Símbolo</th><th>Precio USD</th><th>Cantidad</th><th>Total MXN</th><th>P&L MXN</th></tr></thead>
+              <tbody id="dash-ops-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /dashboard -->
+
+      <!-- ══════════════════════════════════════
+           PÁGINA: NUEVA OPERACIÓN
+      ══════════════════════════════════════ -->
+      <div class="pg" id="pg-nueva">
+        <div class="pg-hdr">
+          <div>
+            <div class="pg-title">Registrar Operación</div>
+            <div class="pg-sub">Compras, ventas, dividendos y operaciones cambiarias</div>
+          </div>
+        </div>
+
+        <div class="g2">
+          <div class="card">
+            <div class="sec-title">① Tipo de Activo</div>
+            <div class="asset-sel" id="asset-sel">
+              <div class="asset-tile on" data-type="crypto"><div class="tile-ico">₿</div><div class="tile-name">Crypto</div></div>
+              <div class="asset-tile" data-type="stock"><div class="tile-ico">📈</div><div class="tile-name">Acción</div></div>
+              <div class="asset-tile" data-type="forex"><div class="tile-ico">💱</div><div class="tile-name">Divisa</div></div>
+            </div>
+
+            <div class="sec-title">② Datos de la Operación</div>
+
+            <div class="f-grid">
+              <div class="f-group">
+                <label class="f-label">Tipo de Operación</label>
+                <select class="f-inp" id="f-tipo">
+                  <option value="buy">🟢 Compra</option>
+                  <option value="sell">🔴 Venta</option>
+                  <option value="dividend">💛 Dividendo</option>
+                </select>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Fecha de Operación</label>
+                <input type="date" class="f-inp" id="f-fecha"/>
+              </div>
+            </div>
+
+            <div class="f-grid">
+              <div class="f-group">
+                <label class="f-label">Símbolo / Ticker</label>
+                <input type="text" class="f-inp" id="f-sym" placeholder="BTC, AAPL, USD…"/>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Nombre del Activo</label>
+                <input type="text" class="f-inp" id="f-nombre" placeholder="Bitcoin, Apple Inc…"/>
+              </div>
+            </div>
+
+            <div class="f-grid">
+              <div class="f-group">
+                <label class="f-label">Precio Unitario (USD)</label>
+                <input type="number" class="f-inp" id="f-precio" placeholder="0.000000" step="any" min="0"/>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Cantidad / Unidades</label>
+                <input type="number" class="f-inp" id="f-cantidad" placeholder="0.00000000" step="any" min="0"/>
+              </div>
+            </div>
+
+            <div class="f-grid">
+              <div class="f-group">
+                <label class="f-label">Tipo de Cambio USD/MXN (DOF)</label>
+                <input type="number" class="f-inp" id="f-tc" placeholder="17.1500" step="0.0001" min="0"/>
+                <span class="f-hint">⚠️ Usa el tipo del DOF para efectos fiscales</span>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Comisión (MXN)</label>
+                <input type="number" class="f-inp" id="f-comision" placeholder="0.00" min="0"/>
+              </div>
+            </div>
+
+            <div class="f-grid">
+              <div class="f-group">
+                <label class="f-label">Exchange / Broker</label>
+                <input type="text" class="f-inp" id="f-exchange" placeholder="Binance, Bitso, GBM, Actinver…"/>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Mercado</label>
+                <select class="f-inp" id="f-mercado">
+                  <option value="">— Seleccionar —</option>
+                  <option value="BMV">BMV (México)</option>
+                  <option value="NYSE">NYSE</option>
+                  <option value="NASDAQ">NASDAQ</option>
+                  <option value="SP500">S&P 500</option>
+                  <option value="BINANCE">Binance</option>
+                  <option value="BITSO">Bitso</option>
+                  <option value="COINBASE">Coinbase</option>
+                  <option value="FOREX">FOREX</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="f-group">
+              <label class="f-label">Notas / Observaciones</label>
+              <textarea class="f-inp" id="f-notas" rows="2" placeholder="Información adicional para tus registros…"></textarea>
+            </div>
+
+            <div class="preview-card" style="margin-bottom:16px">
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);margin-bottom:10px">Vista Previa</div>
+              <div class="preview-row"><span style="color:var(--t2)">Total en USD</span><span class="td-m" id="prev-usd">$0.00 USD</span></div>
+              <div class="preview-row"><span style="color:var(--t2)">Total en MXN</span><span class="preview-total" id="prev-mxn">$0.00 MXN</span></div>
+              <div class="preview-row"><span style="color:var(--t2)">Precio MXN/unidad</span><span class="td-m" id="prev-unit">$0.00 MXN</span></div>
+            </div>
+
+            <button class="btn btn-bull btn-full" id="btn-guardar">✓ Registrar Operación</button>
+          </div>
+
+          <div class="card">
+            <div class="sec-title">📚 Guía Fiscal SAT</div>
+
+            <div class="notice n-info" style="margin-bottom:10px">
+              <strong>₿ Criptomonedas</strong><br/>
+              El SAT las clasifica como "activos virtuales". La ganancia = precio venta MXN − costo adquisición MXN. Método FIFO recomendado. Retención: 20% si opera por plataformas extranjeras no registradas.
+            </div>
+            <div class="notice n-warn" style="margin-bottom:10px">
+              <strong>📈 Acciones y ETFs</strong><br/>
+              Ganancias de capital por enajenación: tasa del ISR según tabla anual. Dividendos: retención del 10% adicional al ISR. Aplica compensación de pérdidas del mismo ejercicio.
+            </div>
+            <div class="notice n-bull" style="margin-bottom:18px">
+              <strong>💱 Divisas / FOREX</strong><br/>
+              Las fluctuaciones cambiarias son "intereses" o "ganancias cambiarias" según el SAT. Art. 133 LISR. Se acumulan al ingreso del ejercicio al tipo de cambio del día de la operación.
+            </div>
+
+            <div class="sec-title">📊 Tabla ISR 2024</div>
+            <div id="tabla-isr-form"></div>
+
+            <div class="div"></div>
+            <div class="sec-title">⚡ Método FIFO</div>
+            <p style="font-size:12px;color:var(--t2);line-height:1.7">
+              <strong style="color:var(--t1)">First In, First Out</strong> — Las primeras unidades compradas son las primeras vendidas. El costo de adquisición de cada lote se registra en MXN al tipo de cambio del día de compra. Esto es fundamental para el cálculo correcto del ISR.
+            </p>
+          </div>
+        </div>
+      </div><!-- /nueva -->
+
+      <!-- ══════════════════════════════════════
+           PÁGINA: CRYPTO
+      ══════════════════════════════════════ -->
+      <div class="pg" id="pg-crypto">
+        <div class="pg-hdr">
+          <div>
+            <div class="pg-title">Portafolio Crypto</div>
+            <div class="pg-sub">BTC, ETH, SOL, XRP y más · Cálculo FIFO automático · ISR en MXN</div>
+          </div>
+          <div class="pg-acts">
+            <button class="btn btn-gold" id="btn-nueva-crypto">⊕ Agregar</button>
+          </div>
+        </div>
+        <div class="g4" id="crypto-kpis"></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-hdr"><span>₿</span> Holdings &amp; FIFO Lots</div>
+            <div id="crypto-holdings"></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>◈</span> P&L por Criptomoneda</div>
+            <div class="ch-wrap"><canvas id="ch-crypto-pnl"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span>≡</span> Historial Crypto</div>
+          <div class="tbl-box">
+            <table>
+              <thead><tr><th>Fecha</th><th>Op.</th><th>Símbolo</th><th>Cantidad</th><th>Precio USD</th><th>TC DOF</th><th>Precio MXN</th><th>Total MXN</th><th>P&L FIFO</th><th>Exchange</th><th></th></tr></thead>
+              <tbody id="tb-crypto"></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /crypto -->
+
+      <!-- ══════════════════════════════════════
+           PÁGINA: ACCIONES
+      ══════════════════════════════════════ -->
+      <div class="pg" id="pg-acciones">
+        <div class="pg-hdr">
+          <div>
+            <div class="pg-title">Portafolio Acciones</div>
+            <div class="pg-sub">S&P 500 · NASDAQ · IPC México · Dividendos · ISR capital</div>
+          </div>
+          <div class="pg-acts">
+            <button class="btn btn-primary" id="btn-nueva-stock">⊕ Agregar</button>
+          </div>
+        </div>
+        <div class="g4" id="stock-kpis"></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-hdr"><span>◱</span> Posiciones Abiertas</div>
+            <div id="stock-holdings"></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>💛</span> Dividendos Recibidos</div>
+            <div id="stock-divs"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span>≡</span> Historial Acciones</div>
+          <div class="tbl-box">
+            <table>
+              <thead><tr><th>Fecha</th><th>Op.</th><th>Ticker</th><th>Nombre</th><th>Cantidad</th><th>Precio USD</th><th>TC</th><th>Total MXN</th><th>P&L</th><th>Mercado</th><th></th></tr></thead>
+              <tbody id="tb-stock"></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /acciones -->
+
+      <!-- ══════════════════════════════════════
+           PÁGINA: FOREX
+      ══════════════════════════════════════ -->
+      <div class="pg" id="pg-forex">
+        <div class="pg-hdr">
+          <div>
+            <div class="pg-title">Operaciones Divisas / FOREX</div>
+            <div class="pg-sub">USD/MXN · EUR/MXN · GBP/USD · Ganancia cambiaria SAT</div>
+          </div>
+          <div class="pg-acts">
+            <button class="btn btn-bull" id="btn-nueva-forex">⊕ Agregar</button>
+          </div>
+        </div>
+        <div class="g4" id="forex-kpis"></div>
+        <div class="card">
+          <div class="card-hdr"><span>≡</span> Historial Forex</div>
+          <div class="tbl-box">
+            <table>
+              <thead><tr><th>Fecha</th><th>Op.</th><th>Par</th><th>Monto USD</th><th>TC Operación</th><th>Total MXN</th><th>P&L MXN</th><th>Broker</th><th></th></tr></thead>
+              <tbody id="tb-forex"></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /forex -->
+
+      <!-- ══════════════════════════════════════
+           PÁGINA: MOTOR ISR
+      ══════════════════════════════════════ -->
+      <div class="pg" id="pg-fiscal">
+        <div class="pg-hdr">
+          <div>
+            <div class="pg-title">Motor Fiscal ISR</div>
+            <div class="pg-sub">Cálculo automático · LISR Art. 90 &amp; 152 · Personas Físicas 2024</div>
+          </div>
+          <button class="btn btn-ghost" onclick="navigateTo('declaracion')">→ Ver Declaración</button>
+        </div>
+
+        <div class="notice n-warn">
+          <strong>⚖️ Aviso Legal:</strong> Este cálculo es orientativo. Para efectos legales ante el SAT, consulta a un Contador Público Certificado (CPC). Basado en tablas ISR 2024 vigentes.
+        </div>
+
+        <div class="g4" id="fiscal-kpis"></div>
+
+        <div class="g3">
+          <div class="card">
+            <div class="card-hdr"><span>₿</span> Crypto · Detalle ISR</div>
+            <div id="fis-crypto"></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>◱</span> Acciones · Detalle ISR</div>
+            <div id="fis-stock"></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>↔</span> Forex · Detalle ISR</div>
+            <div id="fis-forex"></div>
+          </div>
+        </div>
+
+        <div class="g2">
+          <div class="card">
+            <div class="sec-title">📊 Tabla ISR Aplicable 2024</div>
+            <div id="tabla-isr-fiscal"></div>
+            <div class="div"></div>
+            <div id="isr-breakdown"></div>
+          </div>
+          <div class="card">
+            <div class="sec-title">◎ ISR por Componente</div>
+            <div class="ch-wrap-sm"><canvas id="ch-isr-comp"></canvas></div>
+            <div class="div"></div>
+            <div class="sec-title">💡 Recomendaciones</div>
+            <div id="fis-recom"></div>
+          </div>
+        </div>
+      </div><!-- /fiscal -->
+
+      <!-- ══════════════════════════════════════
+           PÁGINA: DECLARACIÓN ANUAL
+      ══════════════════════════════════════ -->
+      <div class="pg" id="pg-declaracion">
+        <div class="pg-hdr">
+          <div>
+            <div class="pg-title">Simulador Declaración Anual</div>
+            <div class="pg-sub">Personas Físicas · SAT México · Ejercicio 2024</div>
+          </div>
+          <button class="btn btn-primary" id="btn-recalc">↻ Recalcular</button>
+        </div>
+
+        <div class="notice n-info">
+          <strong>📅 Fecha límite:</strong> La Declaración Anual de personas físicas debe presentarse a más tardar el <strong>30 de abril de 2025</strong>. En caso de saldo a favor, puedes presentarla desde el 1° de enero.
+        </div>
+
+        <div class="g2">
+          <div class="card">
+            <div class="sec-title">🪪 Datos del Contribuyente</div>
+            <div class="f-grid">
+              <div class="f-group">
+                <label class="f-label">RFC</label>
+                <input class="f-inp" id="d-rfc" placeholder="XAXX010101000" maxlength="13"/>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Ejercicio Fiscal</label>
+                <select class="f-inp" id="d-ej">
+                  <option value="2024">2024</option>
+                  <option value="2023">2023</option>
+                  <option value="2022">2022</option>
+                </select>
+              </div>
+            </div>
+            <div class="f-group">
+              <label class="f-label">Nombre Completo</label>
+              <input class="f-inp" id="d-nombre" placeholder="Apellido Apellido, Nombre(s)"/>
+            </div>
+
+            <div class="div"></div>
+            <div class="sec-title">📥 Otros Ingresos</div>
+            <div class="f-grid">
+              <div class="f-group">
+                <label class="f-label">Ingresos por salarios (MXN)</label>
+                <input type="number" class="f-inp" id="d-salario" value="0" min="0"/>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Honorarios / Servicios (MXN)</label>
+                <input type="number" class="f-inp" id="d-honorarios" value="0" min="0"/>
+              </div>
+            </div>
+            <div class="f-group">
+              <label class="f-label">Otros ingresos acumulables (MXN)</label>
+              <input type="number" class="f-inp" id="d-otros" value="0" min="0"/>
+            </div>
+
+            <div class="div"></div>
+            <div class="sec-title">📤 Deducciones Personales</div>
+            <div class="f-grid">
+              <div class="f-group">
+                <label class="f-label">Gastos médicos y hospitalarios</label>
+                <input type="number" class="f-inp" id="d-med" value="0" min="0"/>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Colegiaturas</label>
+                <input type="number" class="f-inp" id="d-col" value="0" min="0"/>
+              </div>
+            </div>
+            <div class="f-grid">
+              <div class="f-group">
+                <label class="f-label">Donativos autorizados</label>
+                <input type="number" class="f-inp" id="d-don" value="0" min="0"/>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Intereses hipotecarios</label>
+                <input type="number" class="f-inp" id="d-hip" value="0" min="0"/>
+              </div>
+            </div>
+
+            <div class="div"></div>
+            <div class="f-group">
+              <label class="f-label">ISR Retenido / Pagos Provisionales (MXN)</label>
+              <input type="number" class="f-inp" id="d-retenido" value="0" min="0"/>
+            </div>
+
+            <button class="btn btn-primary btn-full" id="btn-calc-dec">⚖ Calcular Declaración</button>
+          </div>
+
+          <div class="card">
+            <div class="sec-title">📊 Resultado de la Simulación</div>
+            <div id="dec-resultado">
+              <div class="empty"><div class="empty-ico">📋</div><h3>Completa el formulario</h3><p>Ingresa tus datos y presiona<br/>"Calcular Declaración"</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="cedula-card" style="display:none">
+          <div class="card-hdr"><span>📋</span> Cédula de Declaración Anual Simulada</div>
+          <div id="cedula-body"></div>
+          <div style="display:flex;gap:8px;margin-top:18px">
+            <button class="btn btn-gold btn-sm" id="btn-imp-ced">🖨 Imprimir / PDF</button>
+            <button class="btn btn-ghost btn-sm" onclick="exportCSV()">↓ Exportar CSV</button>
+          </div>
+        </div>
+      </div><!-- /declaracion -->
+
+      <!-- ══════════════════════════════════════
+           PÁGINA: EXPORTAR
+      ══════════════════════════════════════ -->
+      <div class="pg" id="pg-reportes">
+        <div class="pg-hdr">
+          <div>
+            <div class="pg-title">Exportar &amp; Reportes</div>
+            <div class="pg-sub">Descarga tus datos en múltiples formatos compatibles con el SAT y tu contador</div>
+          </div>
+        </div>
+
+        <div class="g3">
+          <div class="card" style="text-align:center">
+            <div style="font-size:40px;margin-bottom:14px">📊</div>
+            <div style="font-size:16px;font-weight:700;margin-bottom:8px">CSV Completo</div>
+            <p style="font-size:12px;color:var(--t2);margin-bottom:18px;line-height:1.7">Exporta todas las operaciones en CSV. Compatible con Excel, Google Sheets, Contpaqi, NOI y software contable.</p>
+            <button class="btn btn-primary btn-full" id="btn-csv">↓ Descargar CSV</button>
+          </div>
+          <div class="card" style="text-align:center">
+            <div style="font-size:40px;margin-bottom:14px">🖨️</div>
+            <div style="font-size:16px;font-weight:700;margin-bottom:8px">Reporte PDF Fiscal</div>
+            <p style="font-size:12px;color:var(--t2);margin-bottom:18px;line-height:1.7">Genera reporte fiscal completo para entregar a tu Contador Público. Incluye cálculo ISR y desglose por activo.</p>
+            <button class="btn btn-gold btn-full" id="btn-pdf">🖨 Imprimir / PDF</button>
+          </div>
+          <div class="card" style="text-align:center">
+            <div style="font-size:40px;margin-bottom:14px">💾</div>
+            <div style="font-size:16px;font-weight:700;margin-bottom:8px">Respaldo JSON</div>
+            <p style="font-size:12px;color:var(--t2);margin-bottom:18px;line-height:1.7">Exporta e importa todos tus datos en JSON cifrado. Útil para migrar entre dispositivos o hacer backup seguro.</p>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-full" id="btn-json-exp">↓ Exportar</button>
+              <button class="btn btn-ghost btn-full" id="btn-json-imp">↑ Importar</button>
+            </div>
+            <input type="file" id="file-imp" accept=".json" style="display:none"/>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr"><span>◈</span> Resumen Fiscal Completo 2024</div>
+          <div id="rep-preview"></div>
+        </div>
+      </div><!-- /reportes -->
+
+      <!-- ══════════════════════════════════════
+           PÁGINA: SIMULADOR ISR
+      ══════════════════════════════════════ -->
+      <div class="pg" id="pg-simulador">
+        <div class="pg-hdr">
+          <div>
+            <div class="pg-title">Simulador ISR</div>
+            <div class="pg-sub">Proyecta tu carga fiscal antes de ejecutar operaciones</div>
+          </div>
+        </div>
+
+        <div class="g2">
+          <div class="card">
+            <div class="sec-title">⚙ Parámetros del Escenario</div>
+            <div class="f-group">
+              <label class="f-label">Ganancia a simular (MXN)</label>
+              <input type="number" class="f-inp" id="sim-g" value="200000" min="0"/>
+            </div>
+            <div class="f-group">
+              <label class="f-label">Pérdidas a compensar (MXN)</label>
+              <input type="number" class="f-inp" id="sim-p" value="0" min="0"/>
+            </div>
+            <div class="f-group">
+              <label class="f-label">Otros ingresos anuales (MXN)</label>
+              <input type="number" class="f-inp" id="sim-o" value="0" min="0"/>
+            </div>
+            <div class="f-group">
+              <label class="f-label">Tipo de activo</label>
+              <select class="f-inp" id="sim-tipo">
+                <option value="crypto">Criptomoneda</option>
+                <option value="stock">Acción / ETF</option>
+                <option value="forex">Divisa / FOREX</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-full" id="btn-simular">◉ Simular Escenario</button>
+          </div>
+          <div class="card">
+            <div class="sec-title">📊 Resultado del Escenario</div>
+            <div id="sim-res">
+              <div class="empty"><div class="empty-ico">◉</div><h3>Configura tu escenario</h3><p>Presiona "Simular" para ver<br/>el ISR estimado</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr"><span>◈</span> Curva ISR — Impacto por Nivel de Ganancia</div>
+          <div class="ch-wrap-lg"><canvas id="ch-sim-curve"></canvas></div>
+        </div>
+      </div><!-- /simulador -->
+
+      <!-- ══════════════════════════════════════
+           PÁGINA: CONVERTIDOR
+      ══════════════════════════════════════ -->
+      <div class="pg" id="pg-convertidor">
+        <div class="pg-hdr">
+          <div>
+            <div class="pg-title">Convertidor de Divisas</div>
+            <div class="pg-sub">Calcula el equivalente en MXN usando tipos de cambio de referencia DOF</div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="sec-title">⟳ Conversión Rápida</div>
+            <div class="f-grid">
+              <div class="f-group">
+                <label class="f-label">Monto</label>
+                <input type="number" class="f-inp" id="cv-monto" value="1" min="0" step="any"/>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Moneda Origen</label>
+                <select class="f-inp" id="cv-from">
+                  <option value="USD">🇺🇸 USD</option>
+                  <option value="EUR">🇪🇺 EUR</option>
+                  <option value="GBP">🇬🇧 GBP</option>
+                  <option value="CAD">🇨🇦 CAD</option>
+                  <option value="JPY">🇯🇵 JPY</option>
+                  <option value="CHF">🇨🇭 CHF</option>
+                  <option value="BRL">🇧🇷 BRL</option>
+                </select>
+              </div>
+            </div>
+            <div class="f-group">
+              <label class="f-label">Tipo de Cambio vs MXN</label>
+              <input type="number" class="f-inp" id="cv-tc" value="17.15" step="0.0001" min="0"/>
+              <span class="f-hint">Consulta el tipo oficial en <strong>banxico.org.mx</strong> o el DOF</span>
+            </div>
+            <button class="btn btn-primary btn-full" id="btn-conv">⟳ Convertir</button>
+            <div class="preview-card" style="margin-top:16px;text-align:center">
+              <div style="font-size:12px;color:var(--t3);margin-bottom:8px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase">Resultado</div>
+              <div id="cv-res" style="font-family:var(--mono);font-size:32px;font-weight:500;color:var(--bull)">$0.00 MXN</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sec-title">📅 Referencia de Tipos de Cambio</div>
+            <div class="notice n-info" style="margin-bottom:14px">
+              Para efectos del ISR, el SAT acepta el tipo de cambio publicado por <strong>Banco de México</strong> en el DOF al día de la operación (Art. 20 CFF).
+            </div>
+            <div id="cv-table"></div>
+          </div>
+        </div>
+      </div><!-- /convertidor -->
+
+      <!-- ══════════════════════════════════════
+           PÁGINA: HISTORIAL
+      ══════════════════════════════════════ -->
+      <div class="pg" id="pg-historial">
+        <div class="pg-hdr">
+          <div>
+            <div class="pg-title">Historial Completo</div>
+            <div class="pg-sub">Todas las operaciones registradas</div>
+          </div>
+          <div class="pg-acts">
+            <select class="f-inp" id="hist-filter" style="width:160px">
+              <option value="all">Todos</option>
+              <option value="crypto">Crypto</option>
+              <option value="stock">Acciones</option>
+              <option value="forex">Forex</option>
+            </select>
+            <button class="btn btn-bear btn-sm" id="btn-clear">🗑 Limpiar Todo</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tbl-box">
+            <table>
+              <thead><tr><th>Fecha</th><th>Tipo</th><th>Op.</th><th>Símbolo</th><th>Nombre</th><th>Cantidad</th><th>Precio USD</th><th>TC MXN</th><th>Total MXN</th><th>P&L MXN</th><th>Exchange</th><th></th></tr></thead>
+              <tbody id="tb-hist"></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /historial -->
+
+    </div><!-- /content -->
+  </div><!-- /workspace -->
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div id="modal-bg">
+  <div id="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-title" id="modal-title">—</div>
+      <div class="modal-x" id="modal-x">✕</div>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST STACK -->
+<div id="toast-stack"></div>
+<script>
+// ════════════════════════════════════════════════════════════════
+//  SATInversor MX — Motor Fiscal Completo
+//  Versión: 2.0 | Ejercicio: 2024 | LISR Art. 90, 133, 152
+// ════════════════════════════════════════════════════════════════
+
+'use strict';
+
+// ── TABLA ISR 2024 (Personas Físicas - Art. 152 LISR) ──────────
+const ISR2024 = [
+  {li:0.01,       ls:8952.49,       cf:0,           pct:1.92},
+  {li:8952.50,    ls:75984.55,      cf:171.88,       pct:6.40},
+  {li:75984.56,   ls:133536.07,     cf:4461.94,      pct:10.88},
+  {li:133536.08,  ls:155229.80,     cf:10723.55,     pct:16.00},
+  {li:155229.81,  ls:185852.57,     cf:14194.54,     pct:17.92},
+  {li:185852.58,  ls:374837.88,     cf:19682.13,     pct:21.36},
+  {li:374837.89,  ls:590795.99,     cf:60049.40,     pct:23.52},
+  {li:590796.00,  ls:1127926.84,    cf:110842.74,    pct:30.00},
+  {li:1127926.85, ls:1503902.46,    cf:271981.99,    pct:32.00},
+  {li:1503902.47, ls:4511707.37,    cf:392294.17,    pct:34.00},
+  {li:4511707.38, ls:Infinity,      cf:1414947.85,   pct:35.00},
+];
+
+// ── TIPOS DE CAMBIO DE REFERENCIA (DOF) ────────────────────────
+const TC_REF = {
+  USD:{rate:17.1500,flag:'🇺🇸',name:'Dólar Americano'},
+  EUR:{rate:18.6200,flag:'🇪🇺',name:'Euro'},
+  GBP:{rate:21.8400,flag:'🇬🇧',name:'Libra Esterlina'},
+  CAD:{rate:12.5800,flag:'🇨🇦',name:'Dólar Canadiense'},
+  JPY:{rate:0.1142, flag:'🇯🇵',name:'Yen Japonés'},
+  CHF:{rate:19.2100,flag:'🇨🇭',name:'Franco Suizo'},
+  BRL:{rate:3.3800, flag:'🇧🇷',name:'Real Brasileño'},
+  ARS:{rate:0.0172, flag:'🇦🇷',name:'Peso Argentino'},
+};
+
+// ── PRECIOS CRYPTO REFERENCIA (USD) ────────────────────────────
+const CRYPTO_REF = {
+  BTC:103450, ETH:3820, SOL:242, XRP:2.48, BNB:692,
+  ADA:0.98, AVAX:42.80, DOGE:0.384, DOT:9.24, LINK:22.80,
+  MATIC:0.642, UNI:12.40, ATOM:8.24, LTC:98.20, BCH:482.50,
+};
+
+// ── TICKERS PARA LA CINTA ───────────────────────────────────────
+const TICKER_ASSETS = [
+  {sym:'BTC/USD',price:103450,chg:2.1},{sym:'ETH/USD',price:3820,chg:0.8},
+  {sym:'SOL/USD',price:242,chg:3.2},{sym:'XRP/USD',price:2.48,chg:-0.5},
+  {sym:'AAPL',price:221.50,chg:0.4},{sym:'NVDA',price:952.10,chg:1.8},
+  {sym:'MSFT',price:432.80,chg:0.2},{sym:'TSLA',price:248.50,chg:-1.2},
+  {sym:'AMZN',price:226.40,chg:0.9},{sym:'USD/MXN',price:17.15,chg:-0.1},
+  {sym:'EUR/MXN',price:18.62,chg:0.3},{sym:'XAU/USD',price:2905,chg:0.6},
+];
+
+// ── STORAGE ─────────────────────────────────────────────────────
+const STORE_KEY = 'satinv_ops_v3';
+let ops = [];
+
+function saveOps() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(ops)); } catch(e) {}
+}
+function loadOps() {
+  try {
+    const d = localStorage.getItem(STORE_KEY);
+    if (d) ops = JSON.parse(d);
+  } catch(e) { ops = []; }
+}
+
+// ── FORMATTERS ──────────────────────────────────────────────────
+function n(v, d=2) {
+  if (v == null || isNaN(v)) return '—';
+  return Number(v).toLocaleString('es-MX', {minimumFractionDigits:d, maximumFractionDigits:d});
+}
+function mxn(v)  { return '$' + n(v) + ' MXN'; }
+function usd(v)  { return '$' + n(v) + ' USD'; }
+function pct(v)  { return (v >= 0 ? '+' : '') + n(v) + '%'; }
+function qty(v)  { return n(v, 8).replace(/\.?0+$/, '') || '0'; }
+function dt(d)   { return d ? new Date(d + 'T12:00:00').toLocaleDateString('es-MX') : '—'; }
+function pn(v)   { return v >= 0 ? 'td-g' : 'td-r'; }
+function arr(v)  { return v >= 0 ? '▲' : '▼'; }
+function uid()   { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+// ── ISR ENGINE ──────────────────────────────────────────────────
+function calcISR(base) {
+  if (!base || base <= 0) return {isr:0, bracket:null, li:0, exc:0, pct:0, cf:0, tasa:0};
+  let bracket = ISR2024[ISR2024.length - 1];
+  for (const b of ISR2024) {
+    if (base >= b.li && base <= b.ls) { bracket = b; break; }
+  }
+  const exc = base - bracket.li;
+  const isr = bracket.cf + exc * (bracket.pct / 100);
+  const tasa = base > 0 ? (isr / base) * 100 : 0;
+  return { isr, bracket, li:bracket.li, exc, pct:bracket.pct, cf:bracket.cf, tasa };
+}
+
+// ── FIFO ENGINE ─────────────────────────────────────────────────
+function calcFIFO(opsSet, sym) {
+  const symOps = opsSet
+    .filter(o => o.sym === sym)
+    .sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+  const lots = [];
+  let totalPnL = 0;
+  let totalCostBasis = 0;
+
+  for (const op of symOps) {
+    const qty_ = parseFloat(op.cantidad) || 0;
+    const priceMXN = parseFloat(op.preciomxn) || 0;
+    const comision = parseFloat(op.comision) || 0;
+
+    if (op.tipo === 'buy') {
+      lots.push({ qty: qty_, priceMXN, id: op.id, fecha: op.fecha });
+      totalCostBasis += qty_ * priceMXN + comision;
+    } else if (op.tipo === 'sell') {
+      let rem = qty_;
+      let costBasis = 0;
+      const lotsUsed = [];
+
+      while (rem > 0.000000001 && lots.length > 0) {
+        const lot = lots[0];
+        const used = Math.min(rem, lot.qty);
+        costBasis += used * lot.priceMXN;
+        lot.qty -= used;
+        rem -= used;
+        lotsUsed.push({ used, price: lot.priceMXN });
+        if (lot.qty < 0.000000001) lots.shift();
+      }
+      const proceeds = qty_ * priceMXN - comision;
+      totalPnL += proceeds - costBasis;
+    }
+  }
+
+  const remaining = lots.reduce((s, l) => s + l.qty, 0);
+  return { totalPnL, remaining, lots: [...lots] };
+}
+
+// ── FISCAL SUMMARY ──────────────────────────────────────────────
+function getFiscal() {
+  let gTotal = 0, pTotal = 0;
+  const by = { crypto:{g:0,p:0,ops:0}, stock:{g:0,p:0,ops:0}, forex:{g:0,p:0,ops:0} };
+
+  // By asset type, by symbol
+  for (const type of ['crypto', 'stock', 'forex']) {
+    const typeOps = ops.filter(o => o.assetType === type);
+    const syms = [...new Set(typeOps.filter(o => o.tipo === 'sell').map(o => o.sym))];
+
+    for (const sym of syms) {
+      const { totalPnL } = calcFIFO(typeOps, sym);
+      if (totalPnL >= 0) {
+        gTotal += totalPnL;
+        by[type].g += totalPnL;
+      } else {
+        pTotal += Math.abs(totalPnL);
+        by[type].p += Math.abs(totalPnL);
+      }
+      by[type].ops++;
+    }
+
+    // Dividends
+    typeOps.filter(o => o.tipo === 'dividend').forEach(o => {
+      const v = parseFloat(o.totalmxn) || 0;
+      gTotal += v;
+      by[type].g += v;
+    });
+  }
+
+  const base = Math.max(0, gTotal - pTotal);
+  const { isr, bracket, li, exc, pct, cf, tasa } = calcISR(base);
+  return { gTotal, pTotal, base, isr, tasa, bracket, li, exc, pct, cf, by };
+}
+
+// ── PORTFOLIO VALUE ─────────────────────────────────────────────
+function getPortValue() {
+  const holdings = {};
+  for (const op of ops) {
+    if (!holdings[op.sym]) holdings[op.sym] = { qty:0, type:op.assetType };
+    const q = parseFloat(op.cantidad) || 0;
+    if (op.tipo === 'buy')  holdings[op.sym].qty += q;
+    if (op.tipo === 'sell') holdings[op.sym].qty -= q;
+  }
+  let total = 0;
+  for (const [sym, h] of Object.entries(holdings)) {
+    if (h.qty > 0 && h.type === 'crypto' && CRYPTO_REF[sym]) {
+      total += h.qty * CRYPTO_REF[sym] * TC_REF.USD.rate;
+    }
+  }
+  return total;
+}
+
+// ── CHARTS ──────────────────────────────────────────────────────
+let charts = {};
+const CHART_BG = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: { labels: { color: '#4a5e80', font: { family: 'DM Mono', size: 10 } } },
+    tooltip: { backgroundColor: '#0c1222', borderColor: '#1e3050', borderWidth: 1, titleColor: '#eaf0ff', bodyColor: '#8a9ec0', titleFont: { family: 'DM Mono', size: 11 }, bodyFont: { family: 'DM Mono', size: 11 } }
+  }
+};
+
+function initCharts() {
+  Chart.defaults.color = '#4a5e80';
+  Chart.defaults.borderColor = '#1e3050';
+  Chart.defaults.font.family = 'DM Mono';
+
+  charts.dist = new Chart(document.getElementById('ch-dist'), {
+    type: 'doughnut',
+    data: { labels:['Crypto','Acciones','Forex'], datasets:[{ data:[0,0,0], backgroundColor:['#f5c518','#1e90ff','#00d68f'], borderWidth:0, hoverOffset:10 }] },
+    options: { ...CHART_BG, cutout:'70%', plugins: { ...CHART_BG.plugins, legend:{position:'bottom',labels:{color:'#4a5e80',font:{size:10,family:'DM Mono'},boxWidth:10}} } }
+  });
+
+  charts.pnl = new Chart(document.getElementById('ch-pnl'), {
+    type: 'bar',
+    data: {
+      labels: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+      datasets: [
+        {label:'Ganancias', data:Array(12).fill(0), backgroundColor:'rgba(0,214,143,.55)', borderRadius:4},
+        {label:'Pérdidas',  data:Array(12).fill(0), backgroundColor:'rgba(240,67,74,.55)',  borderRadius:4}
+      ]
+    },
+    options: { ...CHART_BG, scales: { x:{ticks:{color:'#4a5e80'}}, y:{ticks:{color:'#4a5e80',callback:v=>'$'+v.toLocaleString()}} } }
+  });
+
+  charts.cryptoPnl = new Chart(document.getElementById('ch-crypto-pnl'), {
+    type: 'bar',
+    data: { labels:[], datasets:[{ label:'P&L MXN', data:[], backgroundColor:[], borderRadius:5 }] },
+    options: { ...CHART_BG, indexAxis:'y', scales: { x:{ticks:{color:'#4a5e80',callback:v=>'$'+v.toLocaleString()}}, y:{ticks:{color:'#8a9ec0'}} } }
+  });
+
+  charts.isrComp = new Chart(document.getElementById('ch-isr-comp'), {
+    type: 'pie',
+    data: { labels:['Crypto','Acciones','Forex'], datasets:[{ data:[0,0,0], backgroundColor:['#f5c518','#1e90ff','#00d68f'], borderWidth:0 }] },
+    options: { ...CHART_BG, plugins: { ...CHART_BG.plugins, legend:{position:'bottom',labels:{color:'#4a5e80',font:{size:10,family:'DM Mono'},boxWidth:8}} } }
+  });
+
+  charts.simCurve = new Chart(document.getElementById('ch-sim-curve'), {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [
+        {label:'ISR a Pagar', data:[], borderColor:'#f0434a', backgroundColor:'rgba(240,67,74,.08)', fill:true, tension:.4, pointRadius:3, pointBackgroundColor:'#f0434a'},
+        {label:'Ganancia Neta', data:[], borderColor:'#00d68f', backgroundColor:'rgba(0,214,143,.04)', fill:true, tension:.4, pointRadius:3, pointBackgroundColor:'#00d68f'}
+      ]
+    },
+    options: { ...CHART_BG, scales: { x:{ticks:{color:'#4a5e80',maxRotation:0}}, y:{ticks:{color:'#4a5e80',callback:v=>'$'+v.toLocaleString()}} } }
+  });
+
+  updateSimCurve();
+}
+
+function updateDistChart() {
+  const t = {crypto:0,stock:0,forex:0};
+  ops.filter(o=>o.tipo==='buy').forEach(o => { t[o.assetType] = (t[o.assetType]||0) + (parseFloat(o.totalmxn)||0); });
+  charts.dist.data.datasets[0].data = [t.crypto, t.stock, t.forex];
+  charts.dist.update('none');
+}
+
+function updatePnLChart() {
+  const months = Array.from({length:12}, () => ({g:0,p:0}));
+  ops.filter(o => o.tipo === 'sell').forEach(o => {
+    const m = new Date(o.fecha + 'T12:00:00').getMonth();
+    months[m].g += parseFloat(o.totalmxn)||0;
+  });
+  charts.pnl.data.datasets[0].data = months.map(m => m.g);
+  charts.pnl.data.datasets[1].data = months.map(m => m.p);
+  charts.pnl.update('none');
+}
+
+function updateCryptoPnlChart() {
+  const cryptoOps = ops.filter(o => o.assetType === 'crypto');
+  const syms = [...new Set(cryptoOps.filter(o=>o.tipo==='sell').map(o=>o.sym))];
+  const pnls = syms.map(s => calcFIFO(cryptoOps, s).totalPnL);
+  charts.cryptoPnl.data.labels = syms;
+  charts.cryptoPnl.data.datasets[0].data = pnls;
+  charts.cryptoPnl.data.datasets[0].backgroundColor = pnls.map(v => v >= 0 ? 'rgba(0,214,143,.6)' : 'rgba(240,67,74,.6)');
+  charts.cryptoPnl.update('none');
+}
+
+function updateIsrCompChart() {
+  const fs = getFiscal();
+  charts.isrComp.data.datasets[0].data = [fs.by.crypto.g, fs.by.stock.g, fs.by.forex.g];
+  charts.isrComp.update('none');
+}
+
+function updateSimCurve() {
+  const pts = [0,25000,50000,100000,150000,250000,400000,600000,900000,1200000,1800000,2500000];
+  charts.simCurve.data.labels = pts.map(v => v >= 1000000 ? '$'+n(v/1000000,1)+'M' : '$'+n(v/1000,0)+'K');
+  charts.simCurve.data.datasets[0].data = pts.map(v => calcISR(v).isr);
+  charts.simCurve.data.datasets[1].data = pts.map(v => { const {isr} = calcISR(v); return v - isr; });
+  charts.simCurve.update('none');
+}
+
+// ── TICKER TAPE ─────────────────────────────────────────────────
+function buildTicker() {
+  const items = TICKER_ASSETS.map(a => {
+    const col = a.chg >= 0 ? 'var(--bull)' : 'var(--bear)';
+    return `<span class="ticker-item">
+      <span style="color:var(--t1);font-weight:600">${a.sym}</span>
+      <span style="color:var(--t2)">${a.sym.includes('/') ? n(a.price,2) : '$'+n(a.price)}</span>
+      <span style="color:${col}">${pct(a.chg)}</span>
+      <span class="t-sep">│</span>
+    </span>`;
+  }).join('');
+  const el = document.getElementById('ticker-inner');
+  el.innerHTML = items + items; // duplicate for seamless loop
+}
+
+// ── ISR TABLE RENDERER ──────────────────────────────────────────
+function renderISRTable(elId, activeLi = null) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.innerHTML = ISR2024.slice(0, 8).map(b => {
+    const isActive = activeLi != null && b.li === activeLi;
+    return `<div class="brk-row ${isActive ? 'brk-active' : ''}">
+      <span class="brk-range">$${n(b.li/1000,0)}K – ${b.ls===Infinity?'∞':'$'+n(b.ls/1000,0)+'K'}</span>
+      <span class="brk-rate">${n(b.pct,2)}%${isActive?'<span class="brk-cur">← Aplica</span>':''}</span>
+    </div>`;
+  }).join('') + `<div style="font-size:9px;color:var(--t4);text-align:center;margin-top:6px;font-family:var(--mono)">SAT · Art. 152 LISR · 2024 (montos anuales)</div>`;
+}
+
+// ── NAV BADGES ──────────────────────────────────────────────────
+function updateBadges() {
+  const c = {crypto:0,stock:0,forex:0};
+  ops.forEach(o => { c[o.assetType] = (c[o.assetType]||0)+1; });
+  document.getElementById('nb-c').textContent = c.crypto;
+  document.getElementById('nb-s').textContent = c.stock;
+  document.getElementById('nb-f').textContent = c.forex;
+}
+
+// ── NAVIGATION ──────────────────────────────────────────────────
+let currentPg = 'dashboard';
+
+const PAGE_TITLES = {
+  dashboard:'Dashboard',nueva:'Nueva Operación',crypto:'Crypto',
+  acciones:'Acciones',forex:'Divisas',fiscal:'Motor ISR',
+  declaracion:'Declaración Anual',reportes:'Exportar',
+  simulador:'Simulador ISR',convertidor:'Convertidor',historial:'Historial'
+};
+
+function navigateTo(pg) {
+  currentPg = pg;
+  document.querySelectorAll('.pg').forEach(el => el.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('on'));
+  const pgEl = document.getElementById('pg-' + pg);
+  if (pgEl) pgEl.classList.add('on');
+  const navEl = document.querySelector(`.nav-btn[data-pg="${pg}"]`);
+  if (navEl) navEl.classList.add('on');
+  document.getElementById('tb-page').textContent = PAGE_TITLES[pg] || pg;
+  document.getElementById('sidebar').classList.remove('open');
+  renderPage(pg);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderPage(pg) {
+  if (pg === 'dashboard')   renderDashboard();
+  else if (pg === 'crypto')   renderCrypto();
+  else if (pg === 'acciones') renderAcciones();
+  else if (pg === 'forex')    renderForex();
+  else if (pg === 'fiscal')   renderFiscal();
+  else if (pg === 'reportes') renderReportes();
+  else if (pg === 'historial') renderHistorial();
+}
+
+// ── DASHBOARD ───────────────────────────────────────────────────
+function renderDashboard() {
+  const fs = getFiscal();
+  const portVal = getPortValue();
+  const netPnL = fs.gTotal - fs.pTotal;
+
+  document.getElementById('dash-kpis').innerHTML = [
+    {lbl:'Valor Portafolio', val:mxn(portVal), cls:'azure', icon:'◈', sub: ops.length + ' operaciones registradas'},
+    {lbl:'P&L Neto 2024',    val:mxn(netPnL), cls: netPnL>=0?'bull':'bear', icon:'◱', sub: '▲ '+mxn(fs.gTotal)+' ganado'},
+    {lbl:'ISR Estimado',     val:mxn(fs.isr), cls:'bear', icon:'⚖', sub: 'Tasa efectiva '+n(fs.tasa,1)+'%'},
+    {lbl:'Operaciones',      val:ops.length,  cls:'gold', icon:'≡', sub: 'C:'+ops.filter(o=>o.assetType==='crypto').length+' A:'+ops.filter(o=>o.assetType==='stock').length+' F:'+ops.filter(o=>o.assetType==='forex').length},
+  ].map(k => `
+    <div class="kpi kpi-${k.cls}">
+      <div class="kpi-icon">${k.icon}</div>
+      <div class="kpi-label">${k.lbl}</div>
+      <div class="kpi-val ${k.cls}">${k.val}</div>
+      <div class="kpi-meta">${k.sub}</div>
+    </div>`).join('');
+
+  // Mini summaries
+  ['crypto','stock','forex'].forEach(type => {
+    const typeOps = ops.filter(o => o.assetType === type);
+    const el = document.getElementById('dash-s-' + type);
+    if (!typeOps.length) { el.innerHTML = `<div class="empty" style="padding:20px"><div class="empty-ico">${{crypto:'₿',stock:'◱',forex:'↔'}[type]}</div><p>Sin operaciones</p></div>`; return; }
+    const syms = [...new Set(typeOps.map(o=>o.sym))];
+    el.innerHTML = syms.slice(0,5).map(sym => {
+      const symOps = typeOps.filter(o=>o.sym===sym);
+      return `<div class="lot-row">
+        <div class="lot-sym">${sym}</div>
+        <div class="lot-qty">${symOps.length} ops</div>
+        <div style="font-size:11px;color:var(--t3)">${dt(symOps[symOps.length-1]?.fecha)}</div>
+      </div>`;
+    }).join('') + (syms.length > 5 ? `<div style="text-align:center;font-size:11px;color:var(--t3);padding:8px">+${syms.length-5} más</div>` : '');
+  });
+
+  // Recent ops table
+  const tbody = document.getElementById('dash-ops-body');
+  const recent = [...ops].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,10);
+  if (!recent.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:36px;color:var(--t3)">Sin operaciones — <a href="#" onclick="navigateTo('nueva');return false" style="color:var(--azure)">Registra tu primera operación →</a></td></tr>`;
+  } else {
+    tbody.innerHTML = recent.map(o => `<tr>
+      <td class="td-t2">${dt(o.fecha)}</td>
+      <td><span class="badge b-${o.assetType}">${{crypto:'₿ Crypto',stock:'◱ Acción',forex:'↔ Forex'}[o.assetType]}</span></td>
+      <td><span class="badge b-${o.tipo==='buy'?'buy':o.tipo==='dividend'?'div':'sell'}">${o.tipo==='buy'?'COMPRA':o.tipo==='dividend'?'DIV':'VENTA'}</span></td>
+      <td style="font-weight:700">${o.sym}</td>
+      <td class="td-m">${usd(o.precio)}</td>
+      <td class="td-m">${qty(o.cantidad)}</td>
+      <td class="td-m">${mxn(o.totalmxn)}</td>
+      <td class="${o.pnl!=null?pn(o.pnl):'td-t2'}">${o.pnl!=null?arr(o.pnl)+' '+mxn(Math.abs(o.pnl)):'—'}</td>
+    </tr>`).join('');
+  }
+
+  updateDistChart();
+  updatePnLChart();
+}
+
+// ── CRYPTO PAGE ─────────────────────────────────────────────────
+function renderCrypto() {
+  const cOps = ops.filter(o => o.assetType === 'crypto');
+  const syms = [...new Set(cOps.map(o=>o.sym))];
+  let totalInv=0, totalPnL=0, openPos=0;
+  cOps.filter(o=>o.tipo==='buy').forEach(o => totalInv += parseFloat(o.totalmxn)||0);
+  syms.forEach(s => {
+    const r = calcFIFO(cOps, s);
+    totalPnL += r.totalPnL;
+    if (r.remaining > 0.000001) openPos++;
+  });
+
+  document.getElementById('crypto-kpis').innerHTML = [
+    {lbl:'Invertido Total',val:mxn(totalInv),cls:'azure'},
+    {lbl:'P&L Realizado',val:mxn(totalPnL),cls:totalPnL>=0?'bull':'bear'},
+    {lbl:'Operaciones',val:cOps.length,cls:'gold'},
+    {lbl:'Posiciones Abiertas',val:openPos,cls:'lav'},
+  ].map(k => `<div class="kpi kpi-${k.cls}"><div class="kpi-label">${k.lbl}</div><div class="kpi-val ${k.cls}">${k.val}</div></div>`).join('');
+
+  const holdEl = document.getElementById('crypto-holdings');
+  if (!syms.length) {
+    holdEl.innerHTML = `<div class="empty"><div class="empty-ico">₿</div><h3>Sin crypto</h3><p>Registra tu primera operación</p></div>`;
+  } else {
+    holdEl.innerHTML = syms.map(sym => {
+      const r = calcFIFO(cOps, sym);
+      const mktVal = r.remaining * (CRYPTO_REF[sym]||0) * TC_REF.USD.rate;
+      return `<div class="lot-row">
+        <div class="lot-sym">${sym}</div>
+        <div class="lot-qty">${qty(r.remaining)} unid.<br/><span style="font-size:10px;color:var(--t3)">${mktVal>0?'~'+mxn(mktVal):'Cerrado'}</span></div>
+        <div class="lot-pnl ${pn(r.totalPnL)}">${r.totalPnL!==0?arr(r.totalPnL)+' '+mxn(Math.abs(r.totalPnL)):'—'}</div>
+      </div>`;
+    }).join('');
+  }
+
+  const tbody = document.getElementById('tb-crypto');
+  if (!cOps.length) { tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:32px;color:var(--t3)">Sin operaciones crypto</td></tr>`; }
+  else {
+    tbody.innerHTML = [...cOps].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(o => `<tr>
+      <td class="td-t2">${dt(o.fecha)}</td>
+      <td><span class="badge b-${o.tipo==='buy'?'buy':'sell'}">${o.tipo==='buy'?'COMPRA':'VENTA'}</span></td>
+      <td style="font-weight:700">${o.sym}</td>
+      <td class="td-m">${qty(o.cantidad)}</td>
+      <td class="td-m">${usd(o.precio)}</td>
+      <td class="td-m">${n(o.tc,4)}</td>
+      <td class="td-m">${mxn(o.preciomxn)}</td>
+      <td class="td-m">${mxn(o.totalmxn)}</td>
+      <td class="${o.pnl!=null?pn(o.pnl):'td-t2'}">${o.pnl!=null?arr(o.pnl)+' '+mxn(Math.abs(o.pnl)):'—'}</td>
+      <td class="td-t2">${o.exchange||'—'}</td>
+      <td><button class="btn btn-bear btn-sm btn-ico" onclick="deleteOp('${o.id}')">✕</button></td>
+    </tr>`).join('');
+  }
+  updateCryptoPnlChart();
+}
+
+// ── ACCIONES PAGE ────────────────────────────────────────────────
+function renderAcciones() {
+  const sOps = ops.filter(o => o.assetType === 'stock');
+  const syms = [...new Set(sOps.map(o=>o.sym))];
+  let totalInv=0, totalPnL=0, totalDiv=0;
+  sOps.filter(o=>o.tipo==='buy').forEach(o => totalInv += parseFloat(o.totalmxn)||0);
+  sOps.filter(o=>o.tipo==='dividend').forEach(o => totalDiv += parseFloat(o.totalmxn)||0);
+  syms.forEach(s => totalPnL += calcFIFO(sOps, s).totalPnL);
+
+  document.getElementById('stock-kpis').innerHTML = [
+    {lbl:'Invertido',val:mxn(totalInv),cls:'azure'},
+    {lbl:'P&L Acciones',val:mxn(totalPnL),cls:totalPnL>=0?'bull':'bear'},
+    {lbl:'Dividendos',val:mxn(totalDiv),cls:'gold'},
+    {lbl:'Operaciones',val:sOps.length,cls:'lav'},
+  ].map(k => `<div class="kpi kpi-${k.cls}"><div class="kpi-label">${k.lbl}</div><div class="kpi-val ${k.cls}">${k.val}</div></div>`).join('');
+
+  const holdEl = document.getElementById('stock-holdings');
+  if (!syms.length) { holdEl.innerHTML = `<div class="empty"><div class="empty-ico">◱</div><h3>Sin acciones</h3></div>`; }
+  else {
+    holdEl.innerHTML = syms.map(sym => {
+      const r = calcFIFO(sOps, sym);
+      const nombre = sOps.find(o=>o.sym===sym)?.nombre || sym;
+      return `<div class="lot-row">
+        <div class="lot-sym">${sym}</div>
+        <div class="lot-qty">${nombre}<br/>${qty(r.remaining)} acciones</div>
+        <div class="lot-pnl ${pn(r.totalPnL)}">${arr(r.totalPnL)} ${mxn(Math.abs(r.totalPnL))}</div>
+      </div>`;
+    }).join('');
+  }
+
+  const divOps = sOps.filter(o=>o.tipo==='dividend');
+  const divEl = document.getElementById('stock-divs');
+  if (!divOps.length) { divEl.innerHTML = `<div class="empty"><div class="empty-ico">💛</div><p>Sin dividendos</p></div>`; }
+  else { divEl.innerHTML = divOps.map(o => `<div class="lot-row"><div class="lot-sym">${o.sym}</div><div class="lot-qty">${dt(o.fecha)}</div><div class="td-g" style="font-family:var(--mono)">+${mxn(o.totalmxn)}</div></div>`).join(''); }
+
+  const tbody = document.getElementById('tb-stock');
+  if (!sOps.length) { tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:32px;color:var(--t3)">Sin operaciones</td></tr>`; }
+  else {
+    tbody.innerHTML = [...sOps].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(o => `<tr>
+      <td class="td-t2">${dt(o.fecha)}</td>
+      <td><span class="badge b-${o.tipo==='buy'?'buy':o.tipo==='dividend'?'div':'sell'}">${o.tipo==='buy'?'COMPRA':o.tipo==='dividend'?'DIV':'VENTA'}</span></td>
+      <td style="font-weight:700">${o.sym}</td>
+      <td class="td-t2">${o.nombre||'—'}</td>
+      <td class="td-m">${qty(o.cantidad)}</td>
+      <td class="td-m">${usd(o.precio)}</td>
+      <td class="td-m">${n(o.tc,4)}</td>
+      <td class="td-m">${mxn(o.totalmxn)}</td>
+      <td class="${o.pnl!=null?pn(o.pnl):'td-t2'}">${o.pnl!=null?arr(o.pnl)+' '+mxn(Math.abs(o.pnl)):'—'}</td>
+      <td class="td-t2">${o.mercado||o.exchange||'—'}</td>
+      <td><button class="btn btn-bear btn-sm btn-ico" onclick="deleteOp('${o.id}')">✕</button></td>
+    </tr>`).join('');
+  }
+}
+
+// ── FOREX PAGE ───────────────────────────────────────────────────
+function renderForex() {
+  const fOps = ops.filter(o => o.assetType === 'forex');
+  let vol=0, ganCam=0;
+  fOps.forEach(o => { vol += parseFloat(o.totalmxn)||0; if (o.tipo==='sell') ganCam += parseFloat(o.pnl)||0; });
+  const pares = [...new Set(fOps.map(o=>o.sym))].length;
+
+  document.getElementById('forex-kpis').innerHTML = [
+    {lbl:'Volumen Total',val:mxn(vol),cls:'azure'},
+    {lbl:'Ganancia Cambiaria',val:mxn(ganCam),cls:ganCam>=0?'bull':'bear'},
+    {lbl:'Operaciones',val:fOps.length,cls:'gold'},
+    {lbl:'Pares Activos',val:pares,cls:'lav'},
+  ].map(k => `<div class="kpi kpi-${k.cls}"><div class="kpi-label">${k.lbl}</div><div class="kpi-val ${k.cls}">${k.val}</div></div>`).join('');
+
+  const tbody = document.getElementById('tb-forex');
+  if (!fOps.length) { tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--t3)">Sin operaciones forex</td></tr>`; }
+  else {
+    tbody.innerHTML = [...fOps].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(o => `<tr>
+      <td class="td-t2">${dt(o.fecha)}</td>
+      <td><span class="badge b-${o.tipo==='buy'?'buy':'sell'}">${o.tipo==='buy'?'COMPRA':'VENTA'}</span></td>
+      <td style="font-weight:700">${o.sym}</td>
+      <td class="td-m">${usd(o.cantidad)}</td>
+      <td class="td-m">${n(o.tc,4)}</td>
+      <td class="td-m">${mxn(o.totalmxn)}</td>
+      <td class="${o.pnl!=null?pn(o.pnl):'td-t2'}">${o.pnl!=null?arr(o.pnl)+' '+mxn(Math.abs(o.pnl)):'—'}</td>
+      <td class="td-t2">${o.exchange||'—'}</td>
+      <td><button class="btn btn-bear btn-sm btn-ico" onclick="deleteOp('${o.id}')">✕</button></td>
+    </tr>`).join('');
+  }
+}
+
+// ── FISCAL PAGE ──────────────────────────────────────────────────
+function renderFiscal() {
+  const fs = getFiscal();
+
+  document.getElementById('fiscal-kpis').innerHTML = [
+    {lbl:'Total Ganancias',val:mxn(fs.gTotal),cls:'bull'},
+    {lbl:'Total Pérdidas',val:mxn(fs.pTotal),cls:'bear'},
+    {lbl:'Base Gravable',val:mxn(fs.base),cls:'azure'},
+    {lbl:'ISR Estimado',val:mxn(fs.isr),cls:'bear'},
+  ].map(k => `<div class="kpi kpi-${k.cls}"><div class="kpi-label">${k.lbl}</div><div class="kpi-val ${k.cls}">${k.val}</div></div>`).join('');
+
+  // Detail by type
+  ['crypto','stock','forex'].forEach(type => {
+    const el = document.getElementById('fis-' + type);
+    const d = fs.by[type];
+    const net = d.g - d.p;
+    const fill = fs.gTotal > 0 ? (d.g / fs.gTotal * 100) : 0;
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0"><span style="color:var(--t2)">Ganancias</span><span class="td-g">${mxn(d.g)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0"><span style="color:var(--t2)">Pérdidas</span><span class="td-r">−${mxn(d.p)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:8px 0;border-top:1px solid var(--line);margin-top:4px"><span>Net P&L</span><span class="${pn(net)}">${arr(net)} ${mxn(Math.abs(net))}</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${fill}%;background:${{crypto:'#f5c518',stock:'#1e90ff',forex:'#00d68f'}[type]}"></div></div>
+      <div style="font-size:10px;color:var(--t4);margin-top:3px;font-family:var(--mono)">${n(fill,1)}% del total ganancias</div>`;
+  });
+
+  renderISRTable('tabla-isr-fiscal', fs.bracket?.li);
+
+  document.getElementById('isr-breakdown').innerHTML = `
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="color:var(--t2)">Base gravable</span><span class="td-m">${mxn(fs.base)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="color:var(--t2)">Límite inferior</span><span class="td-m">${mxn(fs.li)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="color:var(--t2)">Excedente LI</span><span class="td-m">${mxn(fs.exc)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="color:var(--t2)">% sobre excedente</span><span class="td-m">${n(fs.pct,2)}%</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="color:var(--t2)">Cuota fija</span><span class="td-m">${mxn(fs.cf)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;padding:10px 0"><span>ISR Determinado</span><span class="td-r" style="font-family:var(--mono);font-size:18px">${mxn(fs.isr)}</span></div>
+    <div style="margin-bottom:4px;font-size:11px;color:var(--t3)">Tasa efectiva</div>
+    <div class="isr-track"><div class="isr-fill ${fs.tasa<15?'isr-low':fs.tasa<28?'isr-mid':'isr-high'}" style="width:${Math.min(100,fs.tasa*2.5)}%"></div></div>
+    <div style="font-family:var(--mono);font-size:12px;text-align:center;color:var(--t2)">${n(fs.tasa,2)}%</div>`;
+
+  const recs = [];
+  if (fs.pTotal > 0) recs.push({cls:'n-bull',txt:`✅ Tienes <strong>${mxn(fs.pTotal)}</strong> en pérdidas compensables este ejercicio.`});
+  if (fs.tasa > 28) recs.push({cls:'n-warn',txt:`⚠️ Tasa efectiva alta (${n(fs.tasa,1)}%). Considera distribuir operaciones entre ejercicios fiscales.`});
+  if (fs.isr > 100000) recs.push({cls:'n-info',txt:`💡 Con ISR mayor a $100K, el SAT puede requerir pagos provisionales mensuales (Art. 14 LISR).`});
+  if (!ops.length) recs.push({cls:'n-info',txt:`📝 Registra tus operaciones para obtener un cálculo ISR preciso.`});
+  document.getElementById('fis-recom').innerHTML = recs.map(r => `<div class="notice ${r.cls}">${r.txt}</div>`).join('') || `<div class="notice n-bull">✅ Sin alertas — Tasa efectiva: ${n(fs.tasa,2)}%</div>`;
+
+  updateIsrCompChart();
+}
+
+// ── DECLARACION ──────────────────────────────────────────────────
+function calcDeclaracion() {
+  const fs = getFiscal();
+  const rfc     = document.getElementById('d-rfc').value || 'XAXX010101000';
+  const ej      = document.getElementById('d-ej').value;
+  const nombre  = document.getElementById('d-nombre').value || 'Contribuyente';
+  const sal     = parseFloat(document.getElementById('d-salario').value)||0;
+  const hon     = parseFloat(document.getElementById('d-honorarios').value)||0;
+  const otros   = parseFloat(document.getElementById('d-otros').value)||0;
+  const dMed    = parseFloat(document.getElementById('d-med').value)||0;
+  const dCol    = parseFloat(document.getElementById('d-col').value)||0;
+  const dDon    = parseFloat(document.getElementById('d-don').value)||0;
+  const dHip    = parseFloat(document.getElementById('d-hip').value)||0;
+  const retenido= parseFloat(document.getElementById('d-retenido').value)||0;
+
+  const ingInversion = fs.base;
+  const totalIngresos = ingInversion + sal + hon + otros;
+  const totalDeducciones = dMed + dCol + dDon + dHip;
+  const baseTotal = Math.max(0, totalIngresos - totalDeducciones);
+  const {isr} = calcISR(baseTotal);
+  const isrPagar = Math.max(0, isr - retenido);
+  const saldo = retenido > isr ? retenido - isr : 0;
+
+  const rows = [
+    {lbl:'Ingresos por inversiones (Crypto/Acciones/Forex)', val:mxn(ingInversion), bold:false},
+    {lbl:'Ingresos por salarios', val:mxn(sal), bold:false},
+    {lbl:'Honorarios / servicios', val:mxn(hon), bold:false},
+    {lbl:'Otros ingresos acumulables', val:mxn(otros), bold:false},
+    {lbl:'TOTAL INGRESOS ACUMULABLES', val:mxn(totalIngresos), bold:true, clr:'azure'},
+    {lbl:'(−) Gastos médicos', val:'−'+mxn(dMed), bold:false},
+    {lbl:'(−) Colegiaturas', val:'−'+mxn(dCol), bold:false},
+    {lbl:'(−) Donativos', val:'−'+mxn(dDon), bold:false},
+    {lbl:'(−) Intereses hipotecarios', val:'−'+mxn(dHip), bold:false},
+    {lbl:'BASE GRAVABLE TOTAL', val:mxn(baseTotal), bold:true, clr:'azure'},
+    {lbl:'ISR según tarifa Art. 152 LISR', val:mxn(isr), bold:true, clr:'bear'},
+    {lbl:'(−) ISR retenido / pagos provisionales', val:'−'+mxn(retenido), bold:false},
+  ];
+
+  document.getElementById('dec-resultado').innerHTML =
+    rows.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(30,48,80,.4)">
+      <span style="font-size:12px;color:${r.bold?'var(--t1)':'var(--t2)'};font-weight:${r.bold?700:400}">${r.lbl}</span>
+      <span class="td-m ${r.clr?'td-'+r.clr:''}" style="font-weight:${r.bold?700:400}">${r.val}</span>
+    </div>`).join('') +
+    `<div style="margin-top:16px;padding:14px;border-radius:var(--r-sm);background:${isrPagar>0?'var(--bear-a)':'var(--bull-a)'};border:1px solid ${isrPagar>0?'rgba(240,67,74,.25)':'rgba(0,214,143,.25)'}">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--t3);margin-bottom:6px">${isrPagar>0?'⚠️ ISR A PAGAR':'✅ SALDO A FAVOR'}</div>
+      <div style="font-family:var(--mono);font-size:28px;font-weight:500;color:${isrPagar>0?'var(--bear)':'var(--bull)'}">${mxn(isrPagar>0?isrPagar:saldo)}</div>
+    </div>`;
+
+  // Cédula
+  const cedEl = document.getElementById('cedula-card');
+  cedEl.style.display = 'block';
+  document.getElementById('cedula-body').innerHTML = `
+    <div class="cedula">
+      <div class="ced-title">SAT · Declaración Anual ${ej} · Simulación</div>
+      <div style="margin-bottom:12px;font-size:11px">
+        <div>RFC: <strong>${rfc}</strong></div>
+        <div>Nombre: <strong>${nombre}</strong></div>
+        <div>Régimen: Personas Físicas · Art. 90 LISR</div>
+        <div>Generado: ${new Date().toLocaleDateString('es-MX')}</div>
+      </div>
+      <div class="div"></div>
+      ${rows.map(r=>`<div class="ced-line"><span>${r.lbl}</span><span style="font-weight:${r.bold?700:400}">${r.val}</span></div>`).join('')}
+      <div class="ced-sum"><span>${isrPagar>0?'ISR A PAGAR':'SALDO A FAVOR'}</span><span style="color:${isrPagar>0?'var(--bear)':'var(--bull)'}">${mxn(isrPagar>0?isrPagar:saldo)}</span></div>
+      <div style="margin-top:16px;font-size:9px;color:var(--t4);line-height:1.8">
+        ADVERTENCIA: Este documento es una simulación orientativa generada por SATInversor MX.<br/>
+        No tiene validez legal ni fiscal ante el SAT. Consulta a un Contador Público Certificado (CPC).<br/>
+        Para presentar tu declaración oficial, usa el portal del SAT: sat.gob.mx
+      </div>
+    </div>`;
+
+  toast('📋 Declaración calculada', 'ok');
+}
+
+// ── REPORTES ─────────────────────────────────────────────────────
+function renderReportes() {
+  const fs = getFiscal();
+  document.getElementById('rep-preview').innerHTML = `
+    <div class="g3" style="margin-bottom:16px">
+      ${['crypto','stock','forex'].map(t => {
+        const d = fs.by[t]; const icons = {crypto:'₿',stock:'◱',forex:'↔'};
+        return `<div style="background:var(--ink3);border-radius:var(--r-sm);padding:16px">
+          <div style="font-size:20px;margin-bottom:8px">${icons[t]}</div>
+          <div style="font-weight:700;margin-bottom:8px;text-transform:capitalize">${t}</div>
+          <div style="font-size:12px;color:var(--t2)">Ganancias: <span class="td-g">${mxn(d.g)}</span></div>
+          <div style="font-size:12px;color:var(--t2)">Pérdidas: <span class="td-r">−${mxn(d.p)}</span></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="background:var(--ink3);border-radius:var(--r-sm);padding:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div><div style="font-size:14px;font-weight:700;margin-bottom:4px">ISR Total Estimado 2024</div><div style="font-size:12px;color:var(--t2)">Tasa: ${n(fs.tasa,2)}% · Base: ${mxn(fs.base)} · Ops: ${ops.length}</div></div>
+      <div class="td-r" style="font-family:var(--mono);font-size:26px;font-weight:500">${mxn(fs.isr)}</div>
+    </div>`;
+}
+
+// ── HISTORIAL ────────────────────────────────────────────────────
+function renderHistorial() {
+  const filter = document.getElementById('hist-filter').value;
+  const filtered = filter === 'all' ? ops : ops.filter(o => o.assetType === filter);
+  const sorted = [...filtered].sort((a,b) => b.fecha.localeCompare(a.fecha));
+  const tbody = document.getElementById('tb-hist');
+  if (!sorted.length) { tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:36px;color:var(--t3)">Sin operaciones${filter!=='all'?' en este filtro':''}</td></tr>`; return; }
+  tbody.innerHTML = sorted.map(o => `<tr>
+    <td class="td-t2">${dt(o.fecha)}</td>
+    <td><span class="badge b-${o.assetType}">${{crypto:'₿',stock:'◱',forex:'↔'}[o.assetType]}</span></td>
+    <td><span class="badge b-${o.tipo==='buy'?'buy':o.tipo==='dividend'?'div':'sell'}">${o.tipo==='buy'?'COMPRA':o.tipo==='dividend'?'DIV':'VENTA'}</span></td>
+    <td style="font-weight:700">${o.sym}</td>
+    <td class="td-t2">${o.nombre||'—'}</td>
+    <td class="td-m">${qty(o.cantidad)}</td>
+    <td class="td-m">${usd(o.precio)}</td>
+    <td class="td-m">${n(o.tc,4)}</td>
+    <td class="td-m">${mxn(o.totalmxn)}</td>
+    <td class="${o.pnl!=null?pn(o.pnl):'td-t2'}">${o.pnl!=null?arr(o.pnl)+' '+mxn(Math.abs(o.pnl)):'—'}</td>
+    <td class="td-t2">${o.exchange||'—'}</td>
+    <td><button class="btn btn-bear btn-sm btn-ico" onclick="deleteOp('${o.id}')">✕</button></td>
+  </tr>`).join('');
+}
+
+// ── CONVERTIDOR ──────────────────────────────────────────────────
+function renderConvTable() {
+  const el = document.getElementById('cv-table');
+  if (!el) return;
+  el.innerHTML = Object.entries(TC_REF).map(([sym, d]) =>
+    `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(30,48,80,.4)">
+      <div><span style="font-size:15px;margin-right:8px">${d.flag}</span><strong>${sym}</strong><span style="color:var(--t3);font-size:11px;margin-left:8px">${d.name}</span></div>
+      <span class="td-m">$${n(d.rate,4)} MXN</span>
+    </div>`).join('') +
+    `<div style="font-size:9px;color:var(--t4);text-align:center;margin-top:8px;font-family:var(--mono)">Referencia DOF — Actualizar con Banxico para fines fiscales</div>`;
+}
+
+// ── SIMULADOR ────────────────────────────────────────────────────
+function doSimulate() {
+  const g = parseFloat(document.getElementById('sim-g').value)||0;
+  const p = parseFloat(document.getElementById('sim-p').value)||0;
+  const o = parseFloat(document.getElementById('sim-o').value)||0;
+  const tipo = document.getElementById('sim-tipo').value;
+  const base = Math.max(0, g - p + o);
+  const {isr, pct:pct_, tasa} = calcISR(base);
+  const neto = g - isr;
+
+  const rows = [
+    {lbl:'Ganancia bruta simulada', val:mxn(g)},
+    {lbl:'(−) Pérdidas compensables', val:'−'+mxn(p)},
+    {lbl:'(+) Otros ingresos', val:'+'+mxn(o)},
+    {lbl:'Base gravable', val:mxn(base), bold:true, clr:'azure'},
+    {lbl:'Tramo ISR', val:n(pct_,2)+'% s/excedente'},
+    {lbl:'ISR estimado', val:mxn(isr), bold:true, clr:'bear'},
+    {lbl:'Tasa efectiva', val:n(tasa,2)+'%'},
+    {lbl:'Ganancia neta (después ISR)', val:mxn(neto), bold:true, clr:'bull'},
+  ];
+
+  document.getElementById('sim-res').innerHTML =
+    `<div class="notice ${tasa>25?'n-warn':'n-bull'}" style="margin-bottom:12px">${tasa>25?'⚠️ Carga fiscal alta — considera estrategias de optimización':'✅ Escenario fiscal moderado'}</div>` +
+    rows.map(r => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(30,48,80,.4)">
+      <span style="font-size:12px;color:${r.bold?'var(--t1)':'var(--t2)'}">${r.lbl}</span>
+      <span class="td-m ${r.clr?'td-'+r.clr:''}" style="font-weight:${r.bold?700:400}">${r.val}</span>
+    </div>`).join('') +
+    `<div class="notice n-info" style="margin-top:12px">Activo: <strong>${{crypto:'Criptomoneda',stock:'Acción/ETF',forex:'Divisa'}[tipo]}</strong></div>`;
+  toast('◉ Escenario simulado', 'info');
+}
+
+// ── SAVE OPERATION ───────────────────────────────────────────────
+function saveOp() {
+  const assetType = document.querySelector('.asset-tile.on')?.dataset.type || 'crypto';
+  const tipo      = document.getElementById('f-tipo').value;
+  const fecha     = document.getElementById('f-fecha').value;
+  const sym       = document.getElementById('f-sym').value.toUpperCase().trim();
+  const nombre    = document.getElementById('f-nombre').value.trim();
+  const precio    = parseFloat(document.getElementById('f-precio').value);
+  const cantidad  = parseFloat(document.getElementById('f-cantidad').value);
+  const tc        = parseFloat(document.getElementById('f-tc').value) || TC_REF.USD.rate;
+  const comision  = parseFloat(document.getElementById('f-comision').value) || 0;
+  const exchange  = document.getElementById('f-exchange').value.trim();
+  const mercado   = document.getElementById('f-mercado').value;
+  const notas     = document.getElementById('f-notas').value.trim();
+
+  if (!fecha)    { toast('⚠ Falta la fecha', 'err'); return; }
+  if (!sym)      { toast('⚠ Falta el símbolo', 'err'); return; }
+  if (isNaN(precio) || precio <= 0) { toast('⚠ Precio inválido', 'err'); return; }
+  if (isNaN(cantidad) || cantidad <= 0) { toast('⚠ Cantidad inválida', 'err'); return; }
+
+  const preciomxn = precio * tc;
+  const totalmxn  = precio * cantidad * tc;
+
+  // Calc P&L for sells
+  let pnl = null;
+  if (tipo === 'sell') {
+    const typeOps = [...ops.filter(o => o.assetType === assetType), {id:'_tmp',assetType,tipo,fecha,sym,preciomxn,cantidad,comision}];
+    pnl = calcFIFO(typeOps, sym).totalPnL;
+  }
+
+  const op = {id:uid(),assetType,tipo,fecha,sym,nombre,precio,cantidad,tc,comision,exchange,mercado,notas,preciomxn,totalmxn,pnl};
+  ops.unshift(op);
+  saveOps();
+  updateBadges();
+  renderDashboard(); // always refresh dashboard
+
+  // Reset form
+  ['f-sym','f-nombre','f-precio','f-cantidad','f-comision','f-exchange','f-notas'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value='';
+  });
+  document.getElementById('prev-mxn').textContent = '$0.00 MXN';
+  document.getElementById('prev-usd').textContent = '$0.00 USD';
+  document.getElementById('prev-unit').textContent = '$0.00 MXN';
+
+  toast(`✓ ${tipo.toUpperCase()} ${sym} registrada`, 'ok');
+}
+
+// ── DELETE OPERATION ─────────────────────────────────────────────
+function deleteOp(id) {
+  if (!confirm('¿Eliminar esta operación? Esta acción no se puede deshacer.')) return;
+  ops = ops.filter(o => o.id !== id);
+  saveOps();
+  updateBadges();
+  renderDashboard();
+  renderPage(currentPg);
+  toast('Operación eliminada', 'warn');
+}
+
+// ── PREVIEW CALCULATOR ───────────────────────────────────────────
+function updatePreview() {
+  const precio   = parseFloat(document.getElementById('f-precio').value)||0;
+  const cantidad = parseFloat(document.getElementById('f-cantidad').value)||0;
+  const tc       = parseFloat(document.getElementById('f-tc').value)||TC_REF.USD.rate;
+  const totalUSD = precio * cantidad;
+  const totalMXN = totalUSD * tc;
+  document.getElementById('prev-usd').textContent  = usd(totalUSD);
+  document.getElementById('prev-mxn').textContent  = mxn(totalMXN);
+  document.getElementById('prev-unit').textContent = mxn(precio * tc);
+}
+
+// ── EXPORT FUNCTIONS ─────────────────────────────────────────────
+function exportCSV() {
+  if (!ops.length) { toast('Sin datos para exportar', 'warn'); return; }
+  const heads = ['ID','Fecha','TipoActivo','Operacion','Simbolo','Nombre','PrecioUSD','Cantidad','TC_DOF','Comision','TotalMXN','PnL_MXN','Exchange','Mercado','Notas'];
+  const rows = ops.map(o => [
+    o.id,o.fecha,o.assetType,o.tipo,o.sym,o.nombre||'',n(o.precio,6),qty(o.cantidad),n(o.tc,4),n(o.comision,2),n(o.totalmxn,2),o.pnl!=null?n(o.pnl,2):'',o.exchange||'',o.mercado||'',o.notas||''
+  ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+  dlFile('satinversor_operaciones_2024.csv', [heads.join(','), ...rows].join('\n'), 'text/csv');
+  toast('✓ CSV descargado', 'ok');
+}
+
+function exportPDF() {
+  const fs = getFiscal();
+  const content = `SATINVERSOR MX — REPORTE FISCAL 2024
+${'═'.repeat(55)}
+Generado: ${new Date().toLocaleString('es-MX')}
+Ejercicio: 2024 | Personas Físicas | Art. 90 LISR
+
+RESUMEN EJECUTIVO
+──────────────────────────────────────────────────────
+Total Ganancias:        ${mxn(fs.gTotal)}
+Total Pérdidas:         ${mxn(fs.pTotal)}
+Base Gravable:          ${mxn(fs.base)}
+ISR Estimado:           ${mxn(fs.isr)}
+Tasa Efectiva:          ${n(fs.tasa,2)}%
+
+DESGLOSE POR ACTIVO
+──────────────────────────────────────────────────────
+₿  CRYPTO
+   Ganancias: ${mxn(fs.by.crypto.g)} | Pérdidas: ${mxn(fs.by.crypto.p)}
+   P&L Neto:  ${mxn(fs.by.crypto.g - fs.by.crypto.p)}
+
+◱  ACCIONES
+   Ganancias: ${mxn(fs.by.stock.g)} | Pérdidas: ${mxn(fs.by.stock.p)}
+   P&L Neto:  ${mxn(fs.by.stock.g - fs.by.stock.p)}
+
+↔  FOREX / DIVISAS
+   Ganancias: ${mxn(fs.by.forex.g)} | Pérdidas: ${mxn(fs.by.forex.p)}
+   P&L Neto:  ${mxn(fs.by.forex.g - fs.by.forex.p)}
+
+OPERACIONES REGISTRADAS (${ops.length})
+──────────────────────────────────────────────────────
+${ops.map(o => `${dt(o.fecha)} | ${o.assetType.toUpperCase()} | ${o.tipo.toUpperCase()} | ${o.sym} | ${qty(o.cantidad)} @ ${usd(o.precio)} | ${mxn(o.totalmxn)}`).join('\n')}
+
+${'═'.repeat(55)}
+AVISO LEGAL: Este reporte es informativo y orientativo.
+No constituye declaración fiscal oficial ante el SAT.
+Consulta a un Contador Público Certificado (CPC).
+sat.gob.mx | Art. 90, 133, 152 LISR`;
+  const win = window.open('', '_blank');
+  if (!win) { toast('Permite ventanas emergentes', 'err'); return; }
+  win.document.write(`<html><head><title>SATInversor MX — Reporte 2024</title></head><body><pre style="font-family:monospace;font-size:12px;padding:24px;line-height:1.7;white-space:pre-wrap">${content}</pre></body></html>`);
+  win.document.close();
+  win.print();
+  toast('🖨 Ventana de impresión abierta', 'info');
+}
+
+function exportJSON() {
+  const data = {app:'SATInversor MX',version:'2.0',exportedAt:new Date().toISOString(),ops};
+  dlFile('satinversor_backup_' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify(data, null, 2), 'application/json');
+  toast('✓ Backup JSON descargado', 'ok');
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      const imported = data.ops || data.operations || (Array.isArray(data) ? data : []);
+      if (!imported.length) throw new Error('No se encontraron operaciones');
+      ops = [...ops, ...imported];
+      saveOps();
+      updateBadges();
+      renderDashboard();
+      toast(`✓ ${imported.length} operaciones importadas`, 'ok');
+    } catch(err) {
+      toast('✕ Error: ' + err.message, 'err');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function dlFile(name, content, mime) {
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([content], {type:mime+';charset=utf-8'})),
+    download: name
+  });
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+}
+
+// ── TOAST ────────────────────────────────────────────────────────
+function toast(msg, type='info') {
+  const map = {ok:'t-ok', err:'t-err', info:'t-info', warn:'t-warn'};
+  const el = document.createElement('div');
+  el.className = `toast ${map[type]||'t-info'}`;
+  el.textContent = msg;
+  document.getElementById('toast-stack').appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3500);
+}
+
+// ── MODAL ────────────────────────────────────────────────────────
+function openModal(title, html) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-bg').classList.add('on');
+}
+function closeModal() { document.getElementById('modal-bg').classList.remove('on'); }
+
+// ── CLOCK ────────────────────────────────────────────────────────
+function startClock() {
+  const tick = () => document.getElementById('chip-tc').textContent = 'USD/MXN ' + n(TC_REF.USD.rate, 4);
+  tick();
+}
+
+// ── SETUP EVENTS ────────────────────────────────────────────────
+function setupEvents() {
+  // Navigation
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => navigateTo(btn.dataset.pg));
+  });
+  document.getElementById('burger').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // Asset type tiles
+  document.querySelectorAll('.asset-tile').forEach(tile => {
+    tile.addEventListener('click', () => {
+      document.querySelectorAll('.asset-tile').forEach(t => t.classList.remove('on'));
+      tile.classList.add('on');
+    });
+  });
+
+  // Form preview
+  ['f-precio','f-cantidad','f-tc'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', updatePreview);
+  });
+
+  // Save op
+  document.getElementById('btn-guardar').addEventListener('click', saveOp);
+
+  // Shortcuts to new op
+  ['btn-dash-nueva','btn-nueva-crypto','btn-nueva-stock','btn-nueva-forex'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => navigateTo('nueva'));
+  });
+
+  // Declaracion
+  document.getElementById('btn-calc-dec').addEventListener('click', calcDeclaracion);
+  document.getElementById('btn-recalc').addEventListener('click', calcDeclaracion);
+  document.getElementById('btn-imp-ced')?.addEventListener('click', () => window.print());
+
+  // Simulador
+  document.getElementById('btn-simular').addEventListener('click', doSimulate);
+
+  // Convertidor
+  document.getElementById('btn-conv').addEventListener('click', () => {
+    const m = parseFloat(document.getElementById('cv-monto').value)||0;
+    const tc = parseFloat(document.getElementById('cv-tc').value)||TC_REF.USD.rate;
+    document.getElementById('cv-res').textContent = mxn(m * tc);
+  });
+
+  // Exportar
+  document.getElementById('btn-csv').addEventListener('click', exportCSV);
+  document.getElementById('btn-pdf').addEventListener('click', exportPDF);
+  document.getElementById('btn-json-exp').addEventListener('click', exportJSON);
+  document.getElementById('btn-json-imp').addEventListener('click', () => document.getElementById('file-imp').click());
+  document.getElementById('file-imp').addEventListener('change', importJSON);
+
+  // Historial
+  document.getElementById('hist-filter').addEventListener('change', renderHistorial);
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    if (confirm('¿Eliminar TODAS las operaciones? Esta acción no se puede deshacer.')) {
+      ops = []; saveOps(); updateBadges(); renderDashboard(); renderHistorial();
+      toast('Historial eliminado', 'warn');
+    }
+  });
+
+  // Modal
+  document.getElementById('modal-x').addEventListener('click', closeModal);
+  document.getElementById('modal-bg').addEventListener('click', e => { if (e.target === document.getElementById('modal-bg')) closeModal(); });
+
+  // Set today as default date
+  document.getElementById('f-fecha').value = new Date().toISOString().split('T')[0];
+
+  // ISR table in form
+  renderISRTable('tabla-isr-form');
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+window.onload = function() {
+  loadOps();
+  setupEvents();
+  buildTicker();
+  initCharts();
+  renderConvTable();
+  renderDashboard();
+  updateBadges();
+  startClock();
+};
+</script>
+
+</body>
+</html>
